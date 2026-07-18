@@ -5,6 +5,7 @@ import { useCasosSm } from "@/hooks/use-casos-sm";
 import { useFaturamentos } from "@/hooks/use-faturamentos";
 import { useDocumentos } from "@/hooks/use-documentos";
 import { useFollowups } from "@/hooks/use-followups";
+import { useTemposPorEtapa, useProdutividadeEquipe } from "@/hooks/use-dashboard-extras";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
@@ -16,6 +17,8 @@ function DashboardPage() {
   const { faturamentos, loading: l3 } = useFaturamentos();
   const { count: documentosPendentes, loading: l4 } = useDocumentos({ status: "pendente" });
   const { count: followupsPendentes, loading: l5 } = useFollowups("pendente");
+  const { temposPorEtapa } = useTemposPorEtapa();
+  const { produtividade } = useProdutividadeEquipe();
 
   if (l1 || l2 || l3 || l4 || l5) {
     return (
@@ -33,6 +36,8 @@ function DashboardPage() {
         faturamentos={faturamentos}
         documentosPendentes={documentosPendentes}
         followupsPendentes={followupsPendentes}
+        temposPorEtapa={temposPorEtapa}
+        produtividade={produtividade}
       />
     </div>
   );

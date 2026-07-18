@@ -18,6 +18,10 @@ import {
   FileClock,
   PhoneCall,
   Gavel,
+  Scale,
+  Archive,
+  ShieldCheck,
+  Gauge,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +41,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import type { Cliente, CasoSalarioMaternidade, Faturamento } from "@/lib/types";
+import type { EtapaTempoMedio, ProdutividadeColaborador } from "@/hooks/use-dashboard-extras";
 
 interface ExecutiveDashboardProps {
   clientes: Cliente[];
@@ -44,7 +49,17 @@ interface ExecutiveDashboardProps {
   faturamentos: Faturamento[];
   documentosPendentes?: number;
   followupsPendentes?: number;
+  temposPorEtapa?: EtapaTempoMedio[];
+  produtividade?: ProdutividadeColaborador[];
 }
+
+const JUDICIAL_STAGE_IDS = new Set([
+  "judicial_inicial",
+  "aguardando_sentenca",
+  "judicial_recurso",
+  "cumprimento",
+]);
+const CONCLUIDO_STAGE_IDS = new Set(["concedido", "indeferido", "arquivado"]);
 
 const GOLD = "#B88A3B";
 const GOLD_SOFT = "#C9A063";
@@ -57,6 +72,8 @@ export function ExecutiveDashboard({
   faturamentos,
   documentosPendentes = 0,
   followupsPendentes = 0,
+  temposPorEtapa = [],
+  produtividade = [],
 }: ExecutiveDashboardProps) {
   const stats = useMemo(() => {
     const today = new Date();
@@ -267,6 +284,42 @@ export function ExecutiveDashboard({
       (c) => c.pipeline_stage === "requerimento_desenvolvimento",
     ).length;
 
+    // Judicializados / Arquivados
+    const judicializados = casosSm.filter((c) => JUDICIAL_STAGE_IDS.has(c.pipeline_stage)).length;
+    const arquivadosCount = casosSm.filter((c) => c.pipeline_stage === "arquivado").length;
+
+    // SLA de exigências: % dos casos atualmente em exigência ainda dentro do prazo
+    const casosEmExigencia = casosSm.filter((c) => c.pipeline_stage === "exigencia");
+    const exigenciasDentroPrazo = casosEmExigencia.filter(
+      (c) => !c.prazo_exigencia || new Date(c.prazo_exigencia) >= today,
+    ).length;
+    const slaExigencias =
+      casosEmExigencia.length > 0
+        ? Math.round((exigenciasDentroPrazo / casosEmExigencia.length) * 100)
+        : 100;
+
+    // Tempo médio por colaborador: ciclo completo (entrada → concessão/indeferimento/arquivamento)
+    const ciclosPorColaborador: Record<string, { somaDias: number; amostras: number }> = {};
+    casosSm.forEach((c) => {
+      if (!CONCLUIDO_STAGE_IDS.has(c.pipeline_stage)) return;
+      const responsavel = c.responsavel || c.cliente?.responsavel || "Sem atribuição";
+      const fim = c.data_concessao || c.data_fechamento || c.updated_at;
+      if (!fim || !c.data_entrada) return;
+      const dias = (new Date(fim).getTime() - new Date(c.data_entrada).getTime()) / 86400000;
+      if (dias < 0) return;
+      const bucket = (ciclosPorColaborador[responsavel] ??= { somaDias: 0, amostras: 0 });
+      bucket.somaDias += dias;
+      bucket.amostras += 1;
+    });
+    const tempoMedioPorColaborador = Object.entries(ciclosPorColaborador)
+      .map(([nome, { somaDias, amostras }]) => ({
+        nome,
+        mediaDias: Math.round(somaDias / amostras),
+        amostras,
+      }))
+      .sort((a, b) => b.mediaDias - a.mediaDias)
+      .slice(0, 8);
+
     return {
       leadsHoje,
       contratosFechados,
@@ -290,6 +343,10 @@ export function ExecutiveDashboard({
       alertas,
       feed: feed.slice(0, 8),
       protocolosPendentes,
+      judicializados,
+      arquivados: arquivadosCount,
+      slaExigencias,
+      tempoMedioPorColaborador,
     };
   }, [clientes, casosSm, faturamentos]);
 
@@ -371,6 +428,22 @@ export function ExecutiveDashboard({
             label="Protocolos Pendentes"
             value={stats.protocolosPendentes}
             warning={stats.protocolosPendentes > 0}
+          />
+        </div>
+      </div>
+
+      <div>
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+          Judicial & SLA
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <KpiCard icon={Scale} label="Judicializados" value={stats.judicializados} />
+          <KpiCard icon={Archive} label="Arquivados" value={stats.arquivados} />
+          <KpiCard
+            icon={ShieldCheck}
+            label="SLA Exigências no Prazo"
+            value={`${stats.slaExigencias}%`}
+            warning={stats.slaExigencias < 80}
           />
         </div>
       </div>
@@ -741,6 +814,95 @@ export function ExecutiveDashboard({
           </CardContent>
         </Card>
       </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Gauge className="h-4 w-4 text-primary" /> Tempo Médio por Etapa
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {temposPorEtapa.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">
+                Sem movimentações registradas nos últimos 6 meses
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {temposPorEtapa.map((t) => (
+                  <div
+                    key={t.etapa}
+                    className="flex items-center justify-between p-2.5 rounded-lg bg-muted/20"
+                  >
+                    <span className="text-sm truncate mr-2">{t.etapa}</span>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span className="text-xs text-muted-foreground">{t.amostras} caso(s)</span>
+                      <Badge variant="outline" className="text-[10px] px-1.5">
+                        {t.mediaDias}d
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-primary" /> Produtividade da Equipe (30 dias)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {produtividade.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">
+                Nenhuma tarefa concluída nos últimos 30 dias
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {produtividade.map((p) => (
+                  <div
+                    key={p.nome}
+                    className="flex items-center justify-between p-2.5 rounded-lg bg-muted/20"
+                  >
+                    <span className="text-sm truncate mr-2">{p.nome}</span>
+                    <span className="text-sm font-semibold text-primary flex-shrink-0">
+                      {p.concluidas} tarefa(s)
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Clock className="h-4 w-4 text-primary" /> Tempo Médio por Colaborador (ciclo completo)
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {stats.tempoMedioPorColaborador.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-6">
+              Sem casos concluídos (concedidos, indeferidos ou arquivados) para medir
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {stats.tempoMedioPorColaborador.map((c) => (
+                <div key={c.nome} className="p-2.5 rounded-lg bg-muted/20">
+                  <p className="text-sm font-medium truncate">{c.nome}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {c.mediaDias} dias em média · {c.amostras} caso(s)
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
