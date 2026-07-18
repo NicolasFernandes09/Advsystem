@@ -1,61 +1,70 @@
-import { useState, useEffect, useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Colaborador } from "@/lib/types";
 import { toast } from "sonner";
 
+const COLABORADORES_QUERY_KEY = ["colaboradores"] as const;
+
 export function useColaboradores() {
-  const [colaboradores, setColaboradores] = useState<Colaborador[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  const fetchColaboradores = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("colaboradores")
-      .select("*")
-      .order("nome", { ascending: true });
-
-    if (error) {
-      toast.error("Erro ao carregar colaboradores");
-      console.error(error);
-    } else {
-      setColaboradores((data as unknown as Colaborador[]) ?? []);
-    }
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    fetchColaboradores();
-  }, [fetchColaboradores]);
-
-  const create = useCallback(
-    async (data: Record<string, unknown>) => {
-      const { error } = await supabase.from("colaboradores").insert(data as never);
-      if (error) {
-        toast.error("Erro ao criar colaborador");
-        console.error(error);
-      } else {
-        toast.success("Colaborador criado");
-        fetchColaboradores();
-      }
+  const query = useQuery({
+    queryKey: COLABORADORES_QUERY_KEY,
+    queryFn: async () => {
+      // Sem paginação real de propósito: colaboradores é a equipe interna do
+      // escritório (dezenas de linhas, não milhares) e é consumida como
+      // dropdown de seleção em Agenda/Follow-up, onde paginar quebraria a
+      // UX de "escolher o responsável". O ganho real do react-query aqui é
+      // o cache compartilhado entre as telas que usam este hook.
+      const { data, error } = await supabase
+        .from("colaboradores")
+        .select("*")
+        .order("nome", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Colaborador[];
     },
-    [fetchColaboradores],
-  );
+  });
 
-  const update = useCallback(
-    async (id: string, data: Partial<Colaborador>) => {
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: COLABORADORES_QUERY_KEY });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: Record<string, unknown>) => {
+      const { error } = await supabase.from("colaboradores").insert(data as never);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Colaborador criado");
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error("Erro ao criar colaborador");
+      console.error(err);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<Colaborador> }) => {
       const { error } = await supabase
         .from("colaboradores")
         .update(data as never)
         .eq("id", id);
-      if (error) {
-        toast.error("Erro ao atualizar colaborador");
-        console.error(error);
-      } else {
-        toast.success("Colaborador atualizado");
-        fetchColaboradores();
-      }
+      if (error) throw error;
     },
-    [fetchColaboradores],
-  );
+    onSuccess: () => {
+      toast.success("Colaborador atualizado");
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error("Erro ao atualizar colaborador");
+      console.error(err);
+    },
+  });
 
-  return { colaboradores, loading, create, update, refetch: fetchColaboradores };
+  return {
+    colaboradores: query.data ?? [],
+    loading: query.isLoading,
+    create: (data: Record<string, unknown>) => createMutation.mutate(data),
+    update: (id: string, data: Partial<Colaborador>) => updateMutation.mutate({ id, data }),
+    refetch: query.refetch,
+  };
 }

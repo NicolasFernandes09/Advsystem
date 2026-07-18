@@ -1,96 +1,112 @@
 import { useState, useEffect, useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Cliente, HistoricoOperacional } from "@/lib/types";
 import { toast } from "sonner";
 
+const CLIENTES_QUERY_KEY = ["clientes"] as const;
+
+// Teto de segurança, não paginação real: Pipeline (Kanban) precisa do
+// dataset completo para agrupar por estágio, e o Dashboard Executivo agrega
+// métricas sobre o total — paginar de verdade aqui quebraria as duas telas.
+// Ver REACT_QUERY_REPORT.md para o raciocínio completo e o que fazer quando
+// o volume passar disso.
+const SAFETY_LIMIT = 1000;
+
 export function useClientes() {
   const { user } = useAuth();
-  const [clientes, setClientes] = useState<Cliente[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  const fetchClientes = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("clientes")
-      .select("*")
-      .order("pipeline_order", { ascending: true })
-      .order("created_at", { ascending: false });
+  const query = useQuery({
+    queryKey: CLIENTES_QUERY_KEY,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("*")
+        .order("pipeline_order", { ascending: true })
+        .order("created_at", { ascending: false })
+        .limit(SAFETY_LIMIT);
+      if (error) throw error;
+      return (data ?? []) as Cliente[];
+    },
+  });
 
-    if (error) {
-      toast.error("Erro ao carregar clientes");
-      console.error(error);
-    } else {
-      setClientes((data as unknown as Cliente[]) ?? []);
-    }
-    setLoading(false);
-  }, []);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: CLIENTES_QUERY_KEY });
 
-  useEffect(() => {
-    fetchClientes();
-  }, [fetchClientes]);
-
-  const createCliente = useCallback(
-    async (data: Record<string, unknown>) => {
-      if (!user) return;
+  const createMutation = useMutation({
+    mutationFn: async (data: Record<string, unknown>) => {
+      if (!user) throw new Error("Sessão expirada");
       const { error } = await supabase.from("clientes").insert({
         ...data,
         user_id: user.id,
         pipeline_stage: data.pipeline_stage ?? "lead_novo",
       } as never);
-      if (error) {
-        toast.error("Erro ao criar cliente");
-        console.error(error);
-      } else {
-        toast.success("Cliente criado com sucesso");
-        fetchClientes();
-      }
+      if (error) throw error;
     },
-    [user, fetchClientes],
-  );
+    onSuccess: () => {
+      toast.success("Cliente criado com sucesso");
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error("Erro ao criar cliente");
+      console.error(err);
+    },
+  });
 
-  const updateCliente = useCallback(
-    async (id: string, data: Partial<Cliente>) => {
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<Cliente> }) => {
       const { error } = await supabase
         .from("clientes")
         .update(data as never)
         .eq("id", id);
-      if (error) {
-        toast.error("Erro ao atualizar cliente");
-        console.error(error);
-      } else {
-        toast.success("Cliente atualizado");
-        fetchClientes();
-      }
+      if (error) throw error;
     },
-    [fetchClientes],
-  );
+    onSuccess: () => {
+      toast.success("Cliente atualizado");
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error("Erro ao atualizar cliente");
+      console.error(err);
+    },
+  });
 
-  const updateStage = useCallback(
-    async (id: string, stage: string) => {
+  const updateStageMutation = useMutation({
+    mutationFn: async ({ id, stage }: { id: string; stage: string }) => {
       const { error } = await supabase
         .from("clientes")
         .update({ pipeline_stage: stage } as never)
         .eq("id", id);
-      if (error) {
-        toast.error("Erro ao mover cliente");
-      } else {
-        if (user) {
-          await supabase.from("historico_operacional").insert({
-            cliente_id: id,
-            user_id: user.id,
-            tipo: "mudanca_etapa",
-            descricao: `Movido para ${stage}`,
-          } as never);
-        }
-        fetchClientes();
+      if (error) throw error;
+      if (user) {
+        await supabase.from("historico_operacional").insert({
+          cliente_id: id,
+          user_id: user.id,
+          tipo: "mudanca_etapa",
+          descricao: `Movido para ${stage}`,
+        } as never);
       }
     },
-    [fetchClientes, user],
-  );
+    onError: (err) => {
+      toast.error("Erro ao mover cliente");
+      console.error(err);
+    },
+    onSuccess: () => invalidate(),
+  });
 
-  return { clientes, loading, createCliente, updateCliente, updateStage, refetch: fetchClientes };
+  return {
+    clientes: query.data ?? [],
+    loading: query.isLoading,
+    createCliente: (data: Record<string, unknown>) => createMutation.mutate(data),
+    updateCliente: (id: string, data: Partial<Cliente>) => updateMutation.mutate({ id, data }),
+    updateStage: (id: string, stage: string) => updateStageMutation.mutate({ id, stage }),
+    refetch: query.refetch,
+  };
 }
 
+// Fora do escopo da Etapa 5 (hook de detalhe de um único registro, não a
+// listagem principal) — mantido no padrão useState/useEffect original.
 export function useClienteDetail(clienteId: string | null) {
   const { user } = useAuth();
   const [historico, setHistorico] = useState<HistoricoOperacional[]>([]);

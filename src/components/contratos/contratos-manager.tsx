@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useContratos, getContratoSignedUrl } from "@/hooks/use-contratos";
 import { useClientes } from "@/hooks/use-clientes";
-import { abrirContratoParaImpressao } from "@/lib/contrato-template";
+import { gerarContratoPdf, nomeArquivoContrato, baixarPdf } from "@/lib/contrato-pdf";
 import type { ContratoStatus } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -41,6 +41,7 @@ export function ContratosManager({
   const { clientes } = useClientes();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ cliente_id: "", tipo_contrato: "honorarios" });
+  const [gerando, setGerando] = useState<string | null>(null);
 
   const filtered = statusFilter ? contratos.filter((c) => c.status === statusFilter) : contratos;
 
@@ -62,13 +63,28 @@ export function ContratosManager({
     }
   }
 
-  function handleGerar(clienteId: string, tipoContrato: string) {
+  async function handleGerar(contratoId: string, clienteId: string, tipoContrato: string) {
     const cliente = clientes.find((c) => c.id === clienteId);
     if (!cliente) {
       toast.error("Cliente não encontrado");
       return;
     }
-    abrirContratoParaImpressao(cliente, tipoContrato);
+    setGerando(contratoId);
+    try {
+      const bytes = await gerarContratoPdf(cliente, tipoContrato);
+      const filename = nomeArquivoContrato(cliente, tipoContrato);
+      baixarPdf(bytes, filename);
+      attachFile({
+        id: contratoId,
+        file: new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }),
+        filename,
+      });
+    } catch (err) {
+      toast.error("Erro ao gerar PDF do contrato");
+      console.error(err);
+    } finally {
+      setGerando(null);
+    }
   }
 
   return (
@@ -123,10 +139,11 @@ export function ContratosManager({
                     variant="ghost"
                     size="sm"
                     className="gap-1.5"
-                    onClick={() => handleGerar(c.cliente_id, c.tipo_contrato)}
+                    disabled={gerando === c.id}
+                    onClick={() => handleGerar(c.id, c.cliente_id, c.tipo_contrato)}
                   >
                     <FileDown className="h-3.5 w-3.5" />
-                    Gerar
+                    {gerando === c.id ? "Gerando..." : "Gerar PDF"}
                   </Button>
                   <label className="inline-flex">
                     <input

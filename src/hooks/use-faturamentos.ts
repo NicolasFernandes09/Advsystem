@@ -1,67 +1,77 @@
-import { useState, useEffect, useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Faturamento } from "@/lib/types";
 import { toast } from "sonner";
 
+const FATURAMENTOS_QUERY_KEY = ["faturamentos"] as const;
+
+// Teto de segurança: o Dashboard e a agregação de faturamento por caso SM
+// (src/routes/_authenticated/sm-clientes.tsx) somam sobre o conjunto
+// completo — não é paginação real, ver REACT_QUERY_REPORT.md.
+const SAFETY_LIMIT = 2000;
+
 export function useFaturamentos() {
   const { user } = useAuth();
-  const [faturamentos, setFaturamentos] = useState<Faturamento[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  const fetchFaturamentos = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("faturamentos")
-      .select("*")
-      .order("created_at", { ascending: false });
+  const query = useQuery({
+    queryKey: FATURAMENTOS_QUERY_KEY,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("faturamentos")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(SAFETY_LIMIT);
+      if (error) throw error;
+      return (data ?? []) as Faturamento[];
+    },
+  });
 
-    if (error) {
-      toast.error("Erro ao carregar faturamentos");
-      console.error(error);
-    } else {
-      setFaturamentos((data as unknown as Faturamento[]) ?? []);
-    }
-    setLoading(false);
-  }, []);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: FATURAMENTOS_QUERY_KEY });
 
-  useEffect(() => {
-    fetchFaturamentos();
-  }, [fetchFaturamentos]);
-
-  const create = useCallback(
-    async (data: Record<string, unknown>) => {
-      if (!user) return;
+  const createMutation = useMutation({
+    mutationFn: async (data: Record<string, unknown>) => {
+      if (!user) throw new Error("Sessão expirada");
       const { error } = await supabase.from("faturamentos").insert({
         ...data,
         user_id: user.id,
       } as never);
-      if (error) {
-        toast.error("Erro ao criar faturamento");
-        console.error(error);
-      } else {
-        toast.success("Faturamento criado");
-        fetchFaturamentos();
-      }
+      if (error) throw error;
     },
-    [user, fetchFaturamentos],
-  );
+    onSuccess: () => {
+      toast.success("Faturamento criado");
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error("Erro ao criar faturamento");
+      console.error(err);
+    },
+  });
 
-  const update = useCallback(
-    async (id: string, data: Partial<Faturamento>) => {
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<Faturamento> }) => {
       const { error } = await supabase
         .from("faturamentos")
         .update(data as never)
         .eq("id", id);
-      if (error) {
-        toast.error("Erro ao atualizar faturamento");
-        console.error(error);
-      } else {
-        toast.success("Faturamento atualizado");
-        fetchFaturamentos();
-      }
+      if (error) throw error;
     },
-    [fetchFaturamentos],
-  );
+    onSuccess: () => {
+      toast.success("Faturamento atualizado");
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error("Erro ao atualizar faturamento");
+      console.error(err);
+    },
+  });
 
-  return { faturamentos, loading, create, update, refetch: fetchFaturamentos };
+  return {
+    faturamentos: query.data ?? [],
+    loading: query.isLoading,
+    create: (data: Record<string, unknown>) => createMutation.mutate(data),
+    update: (id: string, data: Partial<Faturamento>) => updateMutation.mutate({ id, data }),
+    refetch: query.refetch,
+  };
 }

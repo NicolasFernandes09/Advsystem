@@ -78,8 +78,17 @@ export function useContratos() {
   });
 
   const attachFile = useMutation({
-    mutationFn: async ({ id, file }: { id: string; file: File }) => {
-      const path = `${id}/${Date.now()}-${file.name}`;
+    mutationFn: async ({
+      id,
+      file,
+      filename,
+    }: {
+      id: string;
+      file: File | Blob;
+      filename?: string;
+    }) => {
+      const name = filename ?? (file instanceof File ? file.name : `documento-${Date.now()}.pdf`);
+      const path = `${id}/${Date.now()}-${name}`;
       const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
       if (upErr) throw upErr;
       const { error } = await supabase
