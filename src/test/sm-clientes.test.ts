@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { splitSmClienteUpdate } from "./sm-clientes";
+import { splitSmClienteUpdate } from "@/routes/_authenticated/sm-clientes";
 
 // Este teste cobre o bug crítico corrigido na 1ª auditoria (F1): salvar
 // qualquer aba da ficha SM enviava campos de `clientes` e campos
