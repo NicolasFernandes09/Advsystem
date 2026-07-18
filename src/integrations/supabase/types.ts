@@ -16,6 +16,9 @@ export type Database = {
     Tables: {
       casos_salario_maternidade: {
         Row: {
+          advbox_stage_id: string | null
+          advbox_step_id: string | null
+          advbox_task_id: string | null
           categoria_segurada: string | null
           cliente_id: string
           contribuicao_direito: string | null
@@ -62,6 +65,9 @@ export type Database = {
           viabilidade: string | null
         }
         Insert: {
+          advbox_stage_id?: string | null
+          advbox_step_id?: string | null
+          advbox_task_id?: string | null
           categoria_segurada?: string | null
           cliente_id: string
           contribuicao_direito?: string | null
@@ -108,6 +114,9 @@ export type Database = {
           viabilidade?: string | null
         }
         Update: {
+          advbox_stage_id?: string | null
+          advbox_step_id?: string | null
+          advbox_task_id?: string | null
           categoria_segurada?: string | null
           cliente_id?: string
           contribuicao_direito?: string | null
@@ -924,6 +933,381 @@ export type Database = {
         }
         Relationships: []
       }
+      agenda_eventos: {
+        Row: {
+          caso_id: string | null
+          cliente_id: string | null
+          created_at: string
+          data_fim: string | null
+          data_inicio: string
+          descricao: string | null
+          id: string
+          responsavel_id: string | null
+          status: Database["public"]["Enums"]["agenda_status"]
+          tipo: Database["public"]["Enums"]["agenda_tipo"]
+          titulo: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          caso_id?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          data_fim?: string | null
+          data_inicio: string
+          descricao?: string | null
+          id?: string
+          responsavel_id?: string | null
+          status?: Database["public"]["Enums"]["agenda_status"]
+          tipo?: Database["public"]["Enums"]["agenda_tipo"]
+          titulo: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          caso_id?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          data_fim?: string | null
+          data_inicio?: string
+          descricao?: string | null
+          id?: string
+          responsavel_id?: string | null
+          status?: Database["public"]["Enums"]["agenda_status"]
+          tipo?: Database["public"]["Enums"]["agenda_tipo"]
+          titulo?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_eventos_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "casos_salario_maternidade"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agenda_eventos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agenda_eventos_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "colaboradores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_log: {
+        Row: {
+          acao: string
+          created_at: string
+          dados_antigos: Json | null
+          dados_novos: Json | null
+          id: string
+          registro_id: string
+          tabela: string
+          user_id: string | null
+        }
+        Insert: {
+          acao: string
+          created_at?: string
+          dados_antigos?: Json | null
+          dados_novos?: Json | null
+          id?: string
+          registro_id: string
+          tabela: string
+          user_id?: string | null
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          dados_antigos?: Json | null
+          dados_novos?: Json | null
+          id?: string
+          registro_id?: string
+          tabela?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      contratos: {
+        Row: {
+          arquivo_pdf: string | null
+          caso_id: string | null
+          cliente_id: string
+          created_at: string
+          data_assinatura: string | null
+          data_envio: string | null
+          id: string
+          status: Database["public"]["Enums"]["contrato_status"]
+          tipo_contrato: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          arquivo_pdf?: string | null
+          caso_id?: string | null
+          cliente_id: string
+          created_at?: string
+          data_assinatura?: string | null
+          data_envio?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["contrato_status"]
+          tipo_contrato?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          arquivo_pdf?: string | null
+          caso_id?: string | null
+          cliente_id?: string
+          created_at?: string
+          data_assinatura?: string | null
+          data_envio?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["contrato_status"]
+          tipo_contrato?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contratos_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "casos_salario_maternidade"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contratos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documentos: {
+        Row: {
+          arquivo_url: string | null
+          caso_id: string | null
+          cliente_id: string
+          created_at: string
+          id: string
+          nome: string
+          observacao: string | null
+          status: Database["public"]["Enums"]["documento_status"]
+          tipo_documento: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          arquivo_url?: string | null
+          caso_id?: string | null
+          cliente_id: string
+          created_at?: string
+          id?: string
+          nome: string
+          observacao?: string | null
+          status?: Database["public"]["Enums"]["documento_status"]
+          tipo_documento?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          arquivo_url?: string | null
+          caso_id?: string | null
+          cliente_id?: string
+          created_at?: string
+          id?: string
+          nome?: string
+          observacao?: string | null
+          status?: Database["public"]["Enums"]["documento_status"]
+          tipo_documento?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documentos_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "casos_salario_maternidade"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      followups: {
+        Row: {
+          caso_id: string | null
+          cliente_id: string
+          created_at: string
+          data_agendada: string
+          executado_em: string | null
+          id: string
+          mensagem: string | null
+          responsavel_id: string | null
+          status: Database["public"]["Enums"]["followup_status"]
+          tipo: Database["public"]["Enums"]["followup_tipo"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          caso_id?: string | null
+          cliente_id: string
+          created_at?: string
+          data_agendada?: string
+          executado_em?: string | null
+          id?: string
+          mensagem?: string | null
+          responsavel_id?: string | null
+          status?: Database["public"]["Enums"]["followup_status"]
+          tipo?: Database["public"]["Enums"]["followup_tipo"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          caso_id?: string | null
+          cliente_id?: string
+          created_at?: string
+          data_agendada?: string
+          executado_em?: string | null
+          id?: string
+          mensagem?: string | null
+          responsavel_id?: string | null
+          status?: Database["public"]["Enums"]["followup_status"]
+          tipo?: Database["public"]["Enums"]["followup_tipo"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "followups_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "casos_salario_maternidade"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "followups_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "followups_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "colaboradores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ia_analises: {
+        Row: {
+          caso_id: string
+          complementacao_necessaria: string | null
+          created_at: string
+          entrada: Json
+          id: string
+          provider: string
+          resultado: Database["public"]["Enums"]["ia_resultado"] | null
+          risco: string | null
+          tese_sugerida: string | null
+          user_id: string | null
+        }
+        Insert: {
+          caso_id: string
+          complementacao_necessaria?: string | null
+          created_at?: string
+          entrada?: Json
+          id?: string
+          provider?: string
+          resultado?: Database["public"]["Enums"]["ia_resultado"] | null
+          risco?: string | null
+          tese_sugerida?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          caso_id?: string
+          complementacao_necessaria?: string | null
+          created_at?: string
+          entrada?: Json
+          id?: string
+          provider?: string
+          resultado?: Database["public"]["Enums"]["ia_resultado"] | null
+          risco?: string | null
+          tese_sugerida?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_analises_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "casos_salario_maternidade"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mensagens: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          enviado_em: string | null
+          erro_detalhe: string | null
+          id: string
+          mensagem: string
+          status: Database["public"]["Enums"]["mensagem_status"]
+          tipo: Database["public"]["Enums"]["mensagem_tipo"]
+          user_id: string | null
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          enviado_em?: string | null
+          erro_detalhe?: string | null
+          id?: string
+          mensagem: string
+          status?: Database["public"]["Enums"]["mensagem_status"]
+          tipo?: Database["public"]["Enums"]["mensagem_tipo"]
+          user_id?: string | null
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          enviado_em?: string | null
+          erro_detalhe?: string | null
+          id?: string
+          mensagem?: string
+          status?: Database["public"]["Enums"]["mensagem_status"]
+          tipo?: Database["public"]["Enums"]["mensagem_tipo"]
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mensagens_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -944,12 +1328,27 @@ export type Database = {
       }
     }
     Enums: {
+      agenda_status: "agendado" | "concluido" | "cancelado"
+      agenda_tipo:
+        | "atendimento"
+        | "protocolo"
+        | "audiencia"
+        | "prazo"
+        | "retorno"
+        | "cobranca"
       app_role:
         | "admin"
         | "juridico"
         | "comercial"
         | "operacional"
         | "crm_comercial"
+      contrato_status: "rascunho" | "enviado" | "assinado"
+      documento_status: "pendente" | "recebido" | "rejeitado" | "aprovado"
+      followup_status: "pendente" | "executado" | "cancelado"
+      followup_tipo: "whatsapp" | "ligacao" | "email"
+      ia_resultado: "viavel" | "nao_viavel" | "inconclusivo"
+      mensagem_status: "fila" | "enviado" | "erro"
+      mensagem_tipo: "whatsapp" | "sms" | "email"
       categoria_segurada:
         | "clt"
         | "mei"
@@ -1120,6 +1519,15 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      agenda_status: ["agendado", "concluido", "cancelado"],
+      agenda_tipo: [
+        "atendimento",
+        "protocolo",
+        "audiencia",
+        "prazo",
+        "retorno",
+        "cobranca",
+      ],
       app_role: [
         "admin",
         "juridico",
@@ -1127,6 +1535,13 @@ export const Constants = {
         "operacional",
         "crm_comercial",
       ],
+      contrato_status: ["rascunho", "enviado", "assinado"],
+      documento_status: ["pendente", "recebido", "rejeitado", "aprovado"],
+      followup_status: ["pendente", "executado", "cancelado"],
+      followup_tipo: ["whatsapp", "ligacao", "email"],
+      ia_resultado: ["viavel", "nao_viavel", "inconclusivo"],
+      mensagem_status: ["fila", "enviado", "erro"],
+      mensagem_tipo: ["whatsapp", "sms", "email"],
       categoria_segurada: [
         "clt",
         "mei",

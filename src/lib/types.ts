@@ -121,3 +121,120 @@ export interface Colaborador {
   created_at: string;
   updated_at: string;
 }
+
+// =============================================
+// Módulos operacionais (Documentos, Agenda, Follow-up, Contratos)
+// =============================================
+
+export type DocumentoStatus = "pendente" | "recebido" | "rejeitado" | "aprovado";
+
+export interface Documento {
+  id: string;
+  cliente_id: string;
+  caso_id: string | null;
+  nome: string;
+  tipo_documento: string | null;
+  arquivo_url: string | null;
+  status: DocumentoStatus;
+  observacao: string | null;
+  user_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AgendaTipo =
+  | "atendimento"
+  | "protocolo"
+  | "audiencia"
+  | "prazo"
+  | "retorno"
+  | "cobranca";
+export type AgendaStatus = "agendado" | "concluido" | "cancelado";
+
+export interface AgendaEvento {
+  id: string;
+  titulo: string;
+  descricao: string | null;
+  responsavel_id: string | null;
+  cliente_id: string | null;
+  caso_id: string | null;
+  data_inicio: string;
+  data_fim: string | null;
+  tipo: AgendaTipo;
+  status: AgendaStatus;
+  user_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type FollowupTipo = "whatsapp" | "ligacao" | "email";
+export type FollowupStatus = "pendente" | "executado" | "cancelado";
+
+export interface Followup {
+  id: string;
+  cliente_id: string;
+  caso_id: string | null;
+  responsavel_id: string | null;
+  tipo: FollowupTipo;
+  mensagem: string | null;
+  status: FollowupStatus;
+  data_agendada: string;
+  executado_em: string | null;
+  user_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ContratoStatus = "rascunho" | "enviado" | "assinado";
+
+export interface Contrato {
+  id: string;
+  cliente_id: string;
+  caso_id: string | null;
+  tipo_contrato: string;
+  arquivo_pdf: string | null;
+  status: ContratoStatus;
+  data_envio: string | null;
+  data_assinatura: string | null;
+  user_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// =============================================
+// Fase 6 — WhatsApp (arquitetura, sem envio real)
+// =============================================
+
+export type MensagemTipo = "whatsapp" | "sms" | "email";
+export type MensagemStatus = "fila" | "enviado" | "erro";
+
+export interface Mensagem {
+  id: string;
+  cliente_id: string;
+  tipo: MensagemTipo;
+  mensagem: string;
+  status: MensagemStatus;
+  erro_detalhe: string | null;
+  enviado_em: string | null;
+  user_id: string | null;
+  created_at: string;
+}
+
+// =============================================
+// Fase 7 — IA Jurídica (arquitetura, motor de regras por enquanto)
+// =============================================
+
+export type IaResultado = "viavel" | "nao_viavel" | "inconclusivo";
+
+export interface IaAnalise {
+  id: string;
+  caso_id: string;
+  entrada: Record<string, unknown>;
+  resultado: IaResultado | null;
+  tese_sugerida: string | null;
+  risco: string | null;
+  complementacao_necessaria: string | null;
+  provider: string;
+  user_id: string | null;
+  created_at: string;
+}

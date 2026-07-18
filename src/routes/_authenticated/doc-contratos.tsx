@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FileText } from "lucide-react";
-import { ModulePage } from "@/components/module-page";
+import { ContratosManager } from "@/components/contratos/contratos-manager";
 
 export const Route = createFileRoute("/_authenticated/doc-contratos")({
   component: () => (
-    <ModulePage
-      title="Contratos"
-      description="Gestão de contratos e documentos."
-      icon={FileText}
-    />
+    <div className="flex-1 p-4 sm:p-6 lg:p-8">
+      <ContratosManager
+        statusFilter="assinado"
+        title="Contratos Assinados"
+        description="Arquivo de contratos já assinados pelo cliente"
+      />
+    </div>
   ),
 });
