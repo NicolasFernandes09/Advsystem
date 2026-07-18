@@ -136,7 +136,7 @@ const PHANTOM_FINANCIAL_KEYS = [
 // Campos somente-leitura / gerenciados pelo sistema — nunca enviados em updates.
 const READONLY_KEYS = ["id", "user_id", "created_at", "updated_at", "data_entrada"] as const;
 
-function splitSmClienteUpdate(data: Partial<SmCliente>) {
+export function splitSmClienteUpdate(data: Partial<SmCliente>) {
   const clienteFields: Record<string, unknown> = {};
   const casoFields: Record<string, unknown> = {};
 

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 22 LTS — necessário: o toolchain do projeto (Vite 7,
+      # @tanstack/start-*) exige Node >= 20.19 ou >= 22.12 para o
+      # require(esm) síncrono de que @lovable.dev/vite-tanstack-config
+      # depende. Ver NODE22_REPORT.md.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+        env:
+          # O build compila mesmo sem essas variáveis (o cliente Supabase só
+          # é instanciado em runtime, dentro do navegador — ver BUILD_REPORT.md).
+          # Definidas aqui como GitHub Secrets para o build de CI já refletir
+          # o ambiente real; ausentes, o job continua verde mas o artefato
+          # gerado não teria um Supabase funcional se fosse implantado.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
