@@ -1,0 +1,141 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+
+  --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ─── Official brand palette: Raissa dos Reis Tavares Advocacia ─── */
+:root {
+  --radius: 0.625rem;
+
+  /* Backgrounds */
+  --background: #F5F1EA;
+  --foreground: #1A1816;
+
+  /* Cards */
+  --card: #FAF8F4;
+  --card-foreground: #1A1816;
+
+  /* Popovers */
+  --popover: #FAF8F4;
+  --popover-foreground: #1A1816;
+
+  /* Primary — gold */
+  --primary: #B88A3B;
+  --primary-foreground: #FAF8F4;
+
+  /* Secondary */
+  --secondary: #F0EBE3;
+  --secondary-foreground: #1A1816;
+
+  /* Muted */
+  --muted: #EDE8E0;
+  --muted-foreground: #7A7068;
+
+  /* Accent */
+  --accent: #EDE8E0;
+  --accent-foreground: #1A1816;
+
+  /* Destructive */
+  --destructive: #B54040;
+  --destructive-foreground: #FAF8F4;
+
+  /* Borders & inputs */
+  --border: #DDD4C7;
+  --input: #DDD4C7;
+  --ring: #B88A3B;
+
+  /* Gold tokens */
+  --gold: #B88A3B;
+  --gold-foreground: #1A1816;
+
+  /* Chart palette — warm neutrals with gold accent */
+  --chart-1: #B88A3B;
+  --chart-2: #C9A063;
+  --chart-3: #8A7D6B;
+  --chart-4: #A69882;
+  --chart-5: #D4C4AD;
+
+  /* Sidebar — dark sophisticated */
+  --sidebar: #1A1816;
+  --sidebar-foreground: #E8E2D8;
+  --sidebar-primary: #C9A063;
+  --sidebar-primary-foreground: #1A1816;
+  --sidebar-accent: #2A2622;
+  --sidebar-accent-foreground: #E8E2D8;
+  --sidebar-border: #342F2A;
+  --sidebar-ring: #B88A3B;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: 0.01em;
+  }
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+}
