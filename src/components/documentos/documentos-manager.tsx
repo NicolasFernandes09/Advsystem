@@ -308,7 +308,12 @@ export function DocumentosManager({ clienteId: fixedClienteId, onBack }: Documen
                       <Select
                         value={doc.status}
                         onValueChange={(v) =>
-                          updateStatus({ id: doc.id, status: v as DocumentoStatus })
+                          updateStatus({
+                            id: doc.id,
+                            status: v as DocumentoStatus,
+                            clienteId: doc.cliente_id,
+                            nomeDocumento: doc.nome,
+                          })
                         }
                       >
                         <SelectTrigger className={cn("h-8 w-32 text-xs", config.color)}>

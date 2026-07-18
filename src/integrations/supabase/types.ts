@@ -1249,7 +1249,9 @@ export type Database = {
           id: string;
           mensagem: string;
           status: Database["public"]["Enums"]["mensagem_status"];
+          tentativas: number;
           tipo: Database["public"]["Enums"]["mensagem_tipo"];
+          ultima_tentativa_em: string | null;
           user_id: string | null;
         };
         Insert: {
@@ -1260,7 +1262,9 @@ export type Database = {
           id?: string;
           mensagem: string;
           status?: Database["public"]["Enums"]["mensagem_status"];
+          tentativas?: number;
           tipo?: Database["public"]["Enums"]["mensagem_tipo"];
+          ultima_tentativa_em?: string | null;
           user_id?: string | null;
         };
         Update: {
@@ -1271,7 +1275,9 @@ export type Database = {
           id?: string;
           mensagem?: string;
           status?: Database["public"]["Enums"]["mensagem_status"];
+          tentativas?: number;
           tipo?: Database["public"]["Enums"]["mensagem_tipo"];
+          ultima_tentativa_em?: string | null;
           user_id?: string | null;
         };
         Relationships: [

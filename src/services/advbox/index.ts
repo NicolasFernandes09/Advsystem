@@ -5,6 +5,7 @@ export type {
   AdvboxService,
 } from "./types";
 export { noopProvider } from "./noop-provider";
+export { mapAdvboxStageToPipelineStage, inferirTipoAgendaFromTarefa } from "./mapping";
 
 import { noopProvider } from "./noop-provider";
 import type { AdvboxService } from "./types";

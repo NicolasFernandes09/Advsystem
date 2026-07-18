@@ -27,6 +27,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useFollowups } from "@/hooks/use-followups";
 import { useClientes } from "@/hooks/use-clientes";
+import { whatsappProvider } from "@/services/whatsapp";
+import { toast } from "sonner";
 import type { FollowupStatus, FollowupTipo } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/followup")({
@@ -73,6 +75,16 @@ function FollowupPage() {
       data_agendada: new Date().toISOString().slice(0, 16),
     });
     setShowForm(false);
+  }
+
+  async function handleEnfileirar(clienteId: string, mensagem: string) {
+    try {
+      await whatsappProvider.enviar({ clienteId, mensagem });
+      toast.success("Mensagem colocada na fila (Central de Mensagens)");
+    } catch (err) {
+      toast.error("Erro ao enfileirar mensagem");
+      console.error(err);
+    }
   }
 
   return (
@@ -158,6 +170,16 @@ function FollowupPage() {
                         Abrir
                       </Button>
                     </a>
+                  )}
+                  {f.tipo === "whatsapp" && f.mensagem && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={() => handleEnfileirar(f.cliente_id, f.mensagem!)}
+                    >
+                      Enfileirar
+                    </Button>
                   )}
                   {f.tipo === "ligacao" && f.cliente?.telefone && (
                     <a href={`tel:${f.cliente.telefone}`}>

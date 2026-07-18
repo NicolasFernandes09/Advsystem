@@ -174,7 +174,9 @@ export function ContratosManager({
                       size="sm"
                       variant="outline"
                       className="gap-1.5"
-                      onClick={() => updateStatus({ id: c.id, status: "enviado" })}
+                      onClick={() =>
+                        updateStatus({ id: c.id, status: "enviado", clienteId: c.cliente_id })
+                      }
                     >
                       <Send className="h-3.5 w-3.5" />
                       Marcar enviado

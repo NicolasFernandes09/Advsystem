@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Contrato, ContratoStatus } from "@/lib/types";
+import { whatsappProvider } from "@/services/whatsapp";
 import { toast } from "sonner";
 
 const PAGE_SIZE = 20;
@@ -57,7 +58,15 @@ export function useContratos() {
   });
 
   const updateStatus = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: ContratoStatus }) => {
+    mutationFn: async ({
+      id,
+      status,
+      clienteId,
+    }: {
+      id: string;
+      status: ContratoStatus;
+      clienteId?: string;
+    }) => {
       const patch: Record<string, unknown> = { status };
       if (status === "enviado") patch.data_envio = new Date().toISOString();
       if (status === "assinado") patch.data_assinatura = new Date().toISOString();
@@ -66,6 +75,20 @@ export function useContratos() {
         .update(patch as never)
         .eq("id", id);
       if (error) throw error;
+
+      if (status === "enviado" && clienteId) {
+        // Integração Etapa 7: só enfileira, não envia de verdade. Falha aqui
+        // não deve reverter a mudança de status do contrato.
+        try {
+          await whatsappProvider.enviar({
+            clienteId,
+            mensagem:
+              "Olá! Seu contrato foi enviado. Por favor, confira e assine assim que possível.",
+          });
+        } catch (err) {
+          console.error("Falha ao enfileirar aviso de contrato enviado", err);
+        }
+      }
     },
     onSuccess: () => {
       toast.success("Status do contrato atualizado");

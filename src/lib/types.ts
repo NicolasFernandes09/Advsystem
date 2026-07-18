@@ -215,6 +215,8 @@ export interface Mensagem {
   mensagem: string;
   status: MensagemStatus;
   erro_detalhe: string | null;
+  tentativas: number;
+  ultima_tentativa_em: string | null;
   enviado_em: string | null;
   user_id: string | null;
   created_at: string;

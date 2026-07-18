@@ -77,7 +77,14 @@ function DocsPendentesPage() {
                 </Badge>
                 <Select
                   value={doc.status}
-                  onValueChange={(v) => updateStatus({ id: doc.id, status: v as DocumentoStatus })}
+                  onValueChange={(v) =>
+                    updateStatus({
+                      id: doc.id,
+                      status: v as DocumentoStatus,
+                      clienteId: doc.cliente_id,
+                      nomeDocumento: doc.nome,
+                    })
+                  }
                 >
                   <SelectTrigger className="h-8 w-32 text-xs">
                     <SelectValue />

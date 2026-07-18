@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Documento, DocumentoStatus } from "@/lib/types";
+import { whatsappProvider } from "@/services/whatsapp";
 import { toast } from "sonner";
 
 const PAGE_SIZE = 20;
@@ -82,16 +83,35 @@ export function useDocumentos(filter: DocumentosFilter = {}) {
       id,
       status,
       observacao,
+      clienteId,
+      nomeDocumento,
     }: {
       id: string;
       status: DocumentoStatus;
       observacao?: string;
+      /** Se informado (junto de nomeDocumento), enfileira um aviso ao cliente quando o documento é rejeitado. */
+      clienteId?: string;
+      nomeDocumento?: string;
     }) => {
       const { error } = await supabase
         .from("documentos")
         .update({ status, observacao } as never)
         .eq("id", id);
       if (error) throw error;
+
+      if (status === "rejeitado" && clienteId) {
+        // Integração Etapa 7: só enfileira (ver src/services/whatsapp) —
+        // nenhum envio real acontece. Falha ao enfileirar não deve
+        // reverter a mudança de status do documento, por isso não relança.
+        try {
+          await whatsappProvider.enviar({
+            clienteId,
+            mensagem: `Olá! O documento "${nomeDocumento ?? "enviado"}" precisa ser reenviado. Por favor, entre em contato para mais detalhes.`,
+          });
+        } catch (err) {
+          console.error("Falha ao enfileirar aviso de documento rejeitado", err);
+        }
+      }
     },
     onSuccess: () => {
       toast.success("Status atualizado");
