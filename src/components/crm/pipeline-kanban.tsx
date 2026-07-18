@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, memo } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -89,7 +89,7 @@ function KanbanColumn({
         >
           <SortableContext items={clientes.map((c) => c.id)} strategy={verticalListSortingStrategy}>
             {clientes.map((c) => (
-              <SortableClienteCard key={c.id} cliente={c} onClick={() => onClienteClick(c)} />
+              <SortableClienteCard key={c.id} cliente={c} onSelect={onClienteClick} />
             ))}
           </SortableContext>
         </div>
@@ -98,7 +98,18 @@ function KanbanColumn({
   );
 }
 
-function SortableClienteCard({ cliente, onClick }: { cliente: Cliente; onClick: () => void }) {
+// Memoizado: `onSelect` é a mesma referência estável do componente pai
+// (setSelected) e `cliente` só troca de referência quando o dado de verdade
+// muda (o array vem de react-query, e .filter() preserva a identidade dos
+// itens retidos) — sem isso, toda tecla digitada na busca ou todo drag no
+// board re-renderizava todos os cards de todas as colunas.
+const SortableClienteCard = memo(function SortableClienteCard({
+  cliente,
+  onSelect,
+}: {
+  cliente: Cliente;
+  onSelect: (c: Cliente) => void;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: cliente.id,
   });
@@ -109,7 +120,7 @@ function SortableClienteCard({ cliente, onClick }: { cliente: Cliente; onClick: 
       style={style}
       {...attributes}
       {...listeners}
-      onClick={onClick}
+      onClick={() => onSelect(cliente)}
       className={cn(
         "rounded-lg border border-border/80 bg-card p-3 cursor-pointer transition-all duration-150 hover:shadow-md hover:border-primary/30",
         isDragging && "opacity-50 shadow-lg ring-2 ring-primary/20",
@@ -118,9 +129,9 @@ function SortableClienteCard({ cliente, onClick }: { cliente: Cliente; onClick: 
       <ClienteCardContent cliente={cliente} />
     </div>
   );
-}
+});
 
-function ClienteCardContent({ cliente }: { cliente: Cliente }) {
+const ClienteCardContent = memo(function ClienteCardContent({ cliente }: { cliente: Cliente }) {
   return (
     <div className="space-y-2">
       <div className="flex items-start justify-between gap-2">
@@ -179,7 +190,7 @@ function ClienteCardContent({ cliente }: { cliente: Cliente }) {
       )}
     </div>
   );
-}
+});
 
 interface PipelineKanbanProps {
   clientes: Cliente[];

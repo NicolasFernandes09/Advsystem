@@ -1193,6 +1193,76 @@ export type Database = {
           },
         ];
       };
+      tarefas: {
+        Row: {
+          caso_id: string | null;
+          cliente_id: string | null;
+          concluida_em: string | null;
+          created_at: string;
+          descricao: string | null;
+          id: string;
+          prazo: string | null;
+          prioridade: Database["public"]["Enums"]["tarefa_prioridade"];
+          responsavel_id: string | null;
+          status: Database["public"]["Enums"]["tarefa_status"];
+          titulo: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          caso_id?: string | null;
+          cliente_id?: string | null;
+          concluida_em?: string | null;
+          created_at?: string;
+          descricao?: string | null;
+          id?: string;
+          prazo?: string | null;
+          prioridade?: Database["public"]["Enums"]["tarefa_prioridade"];
+          responsavel_id?: string | null;
+          status?: Database["public"]["Enums"]["tarefa_status"];
+          titulo: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          caso_id?: string | null;
+          cliente_id?: string | null;
+          concluida_em?: string | null;
+          created_at?: string;
+          descricao?: string | null;
+          id?: string;
+          prazo?: string | null;
+          prioridade?: Database["public"]["Enums"]["tarefa_prioridade"];
+          responsavel_id?: string | null;
+          status?: Database["public"]["Enums"]["tarefa_status"];
+          titulo?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tarefas_caso_id_fkey";
+            columns: ["caso_id"];
+            isOneToOne: false;
+            referencedRelation: "casos_salario_maternidade";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tarefas_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tarefas_responsavel_id_fkey";
+            columns: ["responsavel_id"];
+            isOneToOne: false;
+            referencedRelation: "colaboradores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ia_analises: {
         Row: {
           caso_id: string;
@@ -1320,6 +1390,8 @@ export type Database = {
       ia_resultado: "viavel" | "nao_viavel" | "inconclusivo";
       mensagem_status: "fila" | "enviado" | "erro";
       mensagem_tipo: "whatsapp" | "sms" | "email";
+      tarefa_prioridade: "baixa" | "media" | "alta" | "urgente";
+      tarefa_status: "pendente" | "em_andamento" | "concluida" | "cancelada";
       categoria_segurada: "clt" | "mei" | "facultativa" | "desempregada" | "rural" | "individual";
       lead_priority: "baixa" | "media" | "alta" | "urgente";
       lead_temperature: "frio" | "morno" | "quente";
@@ -1492,6 +1564,8 @@ export const Constants = {
       ia_resultado: ["viavel", "nao_viavel", "inconclusivo"],
       mensagem_status: ["fila", "enviado", "erro"],
       mensagem_tipo: ["whatsapp", "sms", "email"],
+      tarefa_prioridade: ["baixa", "media", "alta", "urgente"],
+      tarefa_status: ["pendente", "em_andamento", "concluida", "cancelada"],
       categoria_segurada: ["clt", "mei", "facultativa", "desempregada", "rural", "individual"],
       lead_priority: ["baixa", "media", "alta", "urgente"],
       lead_temperature: ["frio", "morno", "quente"],

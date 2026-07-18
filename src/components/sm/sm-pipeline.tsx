@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, memo } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -58,7 +58,7 @@ function SmKanbanColumn({
         >
           <SortableContext items={clientes.map((c) => c.id)} strategy={verticalListSortingStrategy}>
             {clientes.map((c) => (
-              <SortableSmCard key={c.id} cliente={c} onClick={() => onClienteClick(c)} />
+              <SortableSmCard key={c.id} cliente={c} onSelect={onClienteClick} />
             ))}
           </SortableContext>
         </div>
@@ -67,7 +67,16 @@ function SmKanbanColumn({
   );
 }
 
-function SortableSmCard({ cliente, onClick }: { cliente: SmCliente; onClick: () => void }) {
+// Memoizado pelo mesmo motivo de pipeline-kanban.tsx: `onSelect` é estável
+// (setSelected do componente pai) e `cliente` só troca de referência quando
+// o dado muda de verdade.
+const SortableSmCard = memo(function SortableSmCard({
+  cliente,
+  onSelect,
+}: {
+  cliente: SmCliente;
+  onSelect: (c: SmCliente) => void;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: cliente.id,
   });
@@ -83,7 +92,7 @@ function SortableSmCard({ cliente, onClick }: { cliente: SmCliente; onClick: () 
       style={style}
       {...attributes}
       {...listeners}
-      onClick={onClick}
+      onClick={() => onSelect(cliente)}
       className={cn(
         "rounded-lg border border-border/80 bg-card p-2.5 cursor-pointer transition-all duration-150",
         "hover:shadow-md hover:border-primary/30",
@@ -94,9 +103,15 @@ function SortableSmCard({ cliente, onClick }: { cliente: SmCliente; onClick: () 
       <SmCardContent cliente={cliente} hasAlert={!!hasAlert} />
     </div>
   );
-}
+});
 
-function SmCardContent({ cliente, hasAlert }: { cliente: SmCliente; hasAlert: boolean }) {
+const SmCardContent = memo(function SmCardContent({
+  cliente,
+  hasAlert,
+}: {
+  cliente: SmCliente;
+  hasAlert: boolean;
+}) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-start justify-between gap-1">
@@ -132,7 +147,7 @@ function SmCardContent({ cliente, hasAlert }: { cliente: SmCliente; hasAlert: bo
       </div>
     </div>
   );
-}
+});
 
 interface SmPipelineProps {
   clientes: SmCliente[];

@@ -185,6 +185,25 @@ export interface Followup {
   updated_at: string;
 }
 
+export type TarefaPrioridade = "baixa" | "media" | "alta" | "urgente";
+export type TarefaStatus = "pendente" | "em_andamento" | "concluida" | "cancelada";
+
+export interface Tarefa {
+  id: string;
+  titulo: string;
+  descricao: string | null;
+  responsavel_id: string | null;
+  cliente_id: string | null;
+  caso_id: string | null;
+  prazo: string | null;
+  prioridade: TarefaPrioridade;
+  status: TarefaStatus;
+  concluida_em: string | null;
+  user_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export type ContratoStatus = "rascunho" | "enviado" | "assinado";
 
 export interface Contrato {
