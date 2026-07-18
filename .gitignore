@@ -20,6 +20,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Node portátil local (Etapa 3 — validação de build, não faz parte do projeto)
+.tools/
+
 # Environment secrets
 .env
 .env.*

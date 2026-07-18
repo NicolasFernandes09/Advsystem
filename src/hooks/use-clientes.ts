@@ -25,51 +25,68 @@ export function useClientes() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchClientes(); }, [fetchClientes]);
-
-  const createCliente = useCallback(async (data: Record<string, unknown>) => {
-    if (!user) return;
-    const { error } = await supabase.from("clientes").insert({
-      ...data,
-      user_id: user.id,
-      pipeline_stage: data.pipeline_stage ?? "lead_novo",
-    } as never);
-    if (error) {
-      toast.error("Erro ao criar cliente");
-      console.error(error);
-    } else {
-      toast.success("Cliente criado com sucesso");
-      fetchClientes();
-    }
-  }, [user, fetchClientes]);
-
-  const updateCliente = useCallback(async (id: string, data: Partial<Cliente>) => {
-    const { error } = await supabase.from("clientes").update(data as never).eq("id", id);
-    if (error) {
-      toast.error("Erro ao atualizar cliente");
-      console.error(error);
-    } else {
-      toast.success("Cliente atualizado");
-      fetchClientes();
-    }
+  useEffect(() => {
+    fetchClientes();
   }, [fetchClientes]);
 
-  const updateStage = useCallback(async (id: string, stage: string) => {
-    const { error } = await supabase.from("clientes").update({ pipeline_stage: stage } as never).eq("id", id);
-    if (error) {
-      toast.error("Erro ao mover cliente");
-    } else {
-      if (user) {
-        await supabase.from("historico_operacional").insert({
-          cliente_id: id,
-          user_id: user.id,
-          tipo: "mudanca_etapa",
-          descricao: `Movido para ${stage}`,
-        } as never);
+  const createCliente = useCallback(
+    async (data: Record<string, unknown>) => {
+      if (!user) return;
+      const { error } = await supabase.from("clientes").insert({
+        ...data,
+        user_id: user.id,
+        pipeline_stage: data.pipeline_stage ?? "lead_novo",
+      } as never);
+      if (error) {
+        toast.error("Erro ao criar cliente");
+        console.error(error);
+      } else {
+        toast.success("Cliente criado com sucesso");
+        fetchClientes();
       }
-      fetchClientes();
-    }
-  }, [fetchClientes, user]);
+    },
+    [user, fetchClientes],
+  );
+
+  const updateCliente = useCallback(
+    async (id: string, data: Partial<Cliente>) => {
+      const { error } = await supabase
+        .from("clientes")
+        .update(data as never)
+        .eq("id", id);
+      if (error) {
+        toast.error("Erro ao atualizar cliente");
+        console.error(error);
+      } else {
+        toast.success("Cliente atualizado");
+        fetchClientes();
+      }
+    },
+    [fetchClientes],
+  );
+
+  const updateStage = useCallback(
+    async (id: string, stage: string) => {
+      const { error } = await supabase
+        .from("clientes")
+        .update({ pipeline_stage: stage } as never)
+        .eq("id", id);
+      if (error) {
+        toast.error("Erro ao mover cliente");
+      } else {
+        if (user) {
+          await supabase.from("historico_operacional").insert({
+            cliente_id: id,
+            user_id: user.id,
+            tipo: "mudanca_etapa",
+            descricao: `Movido para ${stage}`,
+          } as never);
+        }
+        fetchClientes();
+      }
+    },
+    [fetchClientes, user],
+  );
 
   return { clientes, loading, createCliente, updateCliente, updateStage, refetch: fetchClientes };
 }
@@ -88,18 +105,23 @@ export function useClienteDetail(clienteId: string | null) {
     setHistorico((data as unknown as HistoricoOperacional[]) ?? []);
   }, [clienteId]);
 
-  useEffect(() => { fetchDetails(); }, [fetchDetails]);
-
-  const addHistorico = useCallback(async (tipo: string, descricao: string) => {
-    if (!clienteId || !user) return;
-    await supabase.from("historico_operacional").insert({
-      cliente_id: clienteId,
-      user_id: user.id,
-      tipo,
-      descricao,
-    } as never);
+  useEffect(() => {
     fetchDetails();
-  }, [clienteId, user, fetchDetails]);
+  }, [fetchDetails]);
+
+  const addHistorico = useCallback(
+    async (tipo: string, descricao: string) => {
+      if (!clienteId || !user) return;
+      await supabase.from("historico_operacional").insert({
+        cliente_id: clienteId,
+        user_id: user.id,
+        tipo,
+        descricao,
+      } as never);
+      fetchDetails();
+    },
+    [clienteId, user, fetchDetails],
+  );
 
   return { historico, addHistorico, refetch: fetchDetails };
 }

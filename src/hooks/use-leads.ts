@@ -11,7 +11,7 @@ export function useLeads() {
   const { clientes, loading, createCliente, updateCliente, updateStage, refetch } = useClientes();
 
   // Map Cliente → Lead-compatible shape
-  const leads: Lead[] = clientes.map(c => ({
+  const leads: Lead[] = clientes.map((c) => ({
     ...c,
     data_entrada: c.data_entrada,
     created_at: c.created_at,
@@ -50,7 +50,7 @@ export function useLeads() {
 export function useLeadDetail(leadId: string | null) {
   const { historico, addHistorico, refetch } = useClienteDetail(leadId);
 
-  const history: LeadHistory[] = historico.map(h => ({
+  const history: LeadHistory[] = historico.map((h) => ({
     id: h.id,
     lead_id: h.cliente_id,
     user_id: h.user_id,

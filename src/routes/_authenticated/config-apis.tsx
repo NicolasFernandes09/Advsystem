@@ -4,10 +4,6 @@ import { ModulePage } from "@/components/module-page";
 
 export const Route = createFileRoute("/_authenticated/config-apis")({
   component: () => (
-    <ModulePage
-      title="APIs"
-      description="Gestão de chaves e conexões de API."
-      icon={Key}
-    />
+    <ModulePage title="APIs" description="Gestão de chaves e conexões de API." icon={Key} />
   ),
 });

@@ -17,18 +17,22 @@ function PipelinePage() {
   const { historico, addHistorico } = useClienteDetail(selected?.id ?? null);
 
   if (loading) {
-    return <div className="flex items-center justify-center flex-1 p-10"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
+    return (
+      <div className="flex items-center justify-center flex-1 p-10">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
   }
 
   if (selected) {
-    const current = clientes.find(c => c.id === selected.id) ?? selected;
+    const current = clientes.find((c) => c.id === selected.id) ?? selected;
     return (
       <div className="flex-1 p-4 sm:p-6 lg:p-8">
         <ClienteDetail
           cliente={current}
           historico={historico}
           onBack={() => setSelected(null)}
-          onSave={data => updateCliente(current.id, data)}
+          onSave={(data) => updateCliente(current.id, data)}
           onAddHistorico={addHistorico}
         />
       </div>

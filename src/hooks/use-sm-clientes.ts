@@ -10,7 +10,7 @@ export function useSmClientes() {
   const { casos, loading, create, update, updateStage, refetch } = useCasosSm();
 
   // Map CasoSalarioMaternidade → SmCliente-compatible shape
-  const clientes: SmCliente[] = casos.map(c => ({
+  const clientes: SmCliente[] = casos.map((c) => ({
     id: c.id,
     user_id: c.user_id,
     nome: c.cliente?.nome ?? "",
@@ -76,13 +76,13 @@ export function useSmClientes() {
     create: async (data: Record<string, unknown>) => {
       // For backward compat, create both a cliente and a caso
       // This will be refactored in the UI later
-      await create(data.cliente_id as string ?? "", data);
+      await create((data.cliente_id as string) ?? "", data);
     },
     update: async (id: string, data: Partial<SmCliente>) => {
       await update(id, data as Partial<CasoSalarioMaternidade>);
     },
     updateStage: async (id: string, stage: string) => {
-      const caso = casos.find(c => c.id === id);
+      const caso = casos.find((c) => c.id === id);
       await updateStage(id, stage, caso?.cliente_id ?? "");
     },
     refetch,
@@ -93,7 +93,7 @@ export function useSmClienteDetail(clienteId: string | null) {
   // Find the caso's cliente_id from the caso id
   const { historico, addHistorico, refetch } = useCasoSmDetail(clienteId, clienteId);
 
-  const mappedHistorico: SmHistorico[] = historico.map(h => ({
+  const mappedHistorico: SmHistorico[] = historico.map((h) => ({
     id: h.id,
     cliente_id: h.cliente_id,
     user_id: h.user_id,

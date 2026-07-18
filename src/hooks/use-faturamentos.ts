@@ -24,33 +24,44 @@ export function useFaturamentos() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchFaturamentos(); }, [fetchFaturamentos]);
-
-  const create = useCallback(async (data: Record<string, unknown>) => {
-    if (!user) return;
-    const { error } = await supabase.from("faturamentos").insert({
-      ...data,
-      user_id: user.id,
-    } as never);
-    if (error) {
-      toast.error("Erro ao criar faturamento");
-      console.error(error);
-    } else {
-      toast.success("Faturamento criado");
-      fetchFaturamentos();
-    }
-  }, [user, fetchFaturamentos]);
-
-  const update = useCallback(async (id: string, data: Partial<Faturamento>) => {
-    const { error } = await supabase.from("faturamentos").update(data as never).eq("id", id);
-    if (error) {
-      toast.error("Erro ao atualizar faturamento");
-      console.error(error);
-    } else {
-      toast.success("Faturamento atualizado");
-      fetchFaturamentos();
-    }
+  useEffect(() => {
+    fetchFaturamentos();
   }, [fetchFaturamentos]);
+
+  const create = useCallback(
+    async (data: Record<string, unknown>) => {
+      if (!user) return;
+      const { error } = await supabase.from("faturamentos").insert({
+        ...data,
+        user_id: user.id,
+      } as never);
+      if (error) {
+        toast.error("Erro ao criar faturamento");
+        console.error(error);
+      } else {
+        toast.success("Faturamento criado");
+        fetchFaturamentos();
+      }
+    },
+    [user, fetchFaturamentos],
+  );
+
+  const update = useCallback(
+    async (id: string, data: Partial<Faturamento>) => {
+      const { error } = await supabase
+        .from("faturamentos")
+        .update(data as never)
+        .eq("id", id);
+      if (error) {
+        toast.error("Erro ao atualizar faturamento");
+        console.error(error);
+      } else {
+        toast.success("Faturamento atualizado");
+        fetchFaturamentos();
+      }
+    },
+    [fetchFaturamentos],
+  );
 
   return { faturamentos, loading, create, update, refetch: fetchFaturamentos };
 }

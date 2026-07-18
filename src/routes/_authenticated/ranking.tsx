@@ -4,10 +4,6 @@ import { ModulePage } from "@/components/module-page";
 
 export const Route = createFileRoute("/_authenticated/ranking")({
   component: () => (
-    <ModulePage
-      title="Ranking"
-      description="Ranking de desempenho da equipe."
-      icon={Medal}
-    />
+    <ModulePage title="Ranking" description="Ranking de desempenho da equipe." icon={Medal} />
   ),
 });

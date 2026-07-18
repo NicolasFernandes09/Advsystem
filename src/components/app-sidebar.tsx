@@ -92,7 +92,7 @@ export function AppSidebar() {
 
   const favoriteItems = useMemo(
     () => favorites.map(findItem).filter(Boolean) as SidebarItem[],
-    [favorites]
+    [favorites],
   );
 
   const recentItems = useMemo(
@@ -101,7 +101,7 @@ export function AppSidebar() {
         .filter((url) => !favorites.includes(url))
         .map(findItem)
         .filter(Boolean) as SidebarItem[],
-    [recent, favorites]
+    [recent, favorites],
   );
 
   return (
@@ -111,7 +111,9 @@ export function AppSidebar() {
         <Link to="/dashboard" className="flex items-center gap-3">
           {collapsed ? (
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sidebar-accent border border-sidebar-border">
-              <span className="text-[10px] font-light tracking-[0.15em] text-sidebar-primary font-heading">R</span>
+              <span className="text-[10px] font-light tracking-[0.15em] text-sidebar-primary font-heading">
+                R
+              </span>
             </div>
           ) : (
             <img
@@ -321,7 +323,7 @@ function SidebarGroupCollapsible({
             <ChevronDown
               className={cn(
                 "h-3 w-3 transition-transform duration-300 ease-out",
-                open && "rotate-180"
+                open && "rotate-180",
               )}
             />
           </SidebarGroupLabel>
@@ -364,8 +366,20 @@ function NavItem({
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active}>
         <Link to={item.url} className="group/item flex items-center gap-2.5 relative">
-          <item.icon className={cn("h-4 w-4 transition-colors duration-200", active ? "text-sidebar-primary" : "opacity-50 group-hover/item:opacity-80")} />
-          <span className={cn("text-[13px] tracking-wide transition-colors duration-200", active ? "font-medium text-sidebar-primary" : "font-light")}>{item.title}</span>
+          <item.icon
+            className={cn(
+              "h-4 w-4 transition-colors duration-200",
+              active ? "text-sidebar-primary" : "opacity-50 group-hover/item:opacity-80",
+            )}
+          />
+          <span
+            className={cn(
+              "text-[13px] tracking-wide transition-colors duration-200",
+              active ? "font-medium text-sidebar-primary" : "font-light",
+            )}
+          >
+            {item.title}
+          </span>
           {active && (
             <span className="absolute left-[-12px] top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-sidebar-primary" />
           )}
@@ -378,7 +392,7 @@ function NavItem({
             }}
             className={cn(
               "ml-auto opacity-0 group-hover/item:opacity-100 transition-all duration-200 hover:scale-110",
-              isFavorite && "opacity-100"
+              isFavorite && "opacity-100",
             )}
           >
             <Star
@@ -386,7 +400,7 @@ function NavItem({
                 "h-3 w-3 transition-colors duration-200",
                 isFavorite
                   ? "fill-sidebar-primary text-sidebar-primary"
-                  : "text-sidebar-foreground/30 hover:text-sidebar-primary/60"
+                  : "text-sidebar-foreground/30 hover:text-sidebar-primary/60",
               )}
             />
           </button>

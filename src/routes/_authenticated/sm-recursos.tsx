@@ -10,9 +10,20 @@ export const Route = createFileRoute("/_authenticated/sm-recursos")({
 
 function SmRecursosPage() {
   const { clientes, loading } = useSmClientes();
-  const recursos = useMemo(() => clientes.filter(c => ["recurso_administrativo", "judicial_recurso"].includes(c.pipeline_stage)), [clientes]);
+  const recursos = useMemo(
+    () =>
+      clientes.filter((c) =>
+        ["recurso_administrativo", "judicial_recurso"].includes(c.pipeline_stage),
+      ),
+    [clientes],
+  );
 
-  if (loading) return <div className="flex items-center justify-center flex-1 p-10"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
+  if (loading)
+    return (
+      <div className="flex items-center justify-center flex-1 p-10">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
 
   return (
     <div className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -21,7 +32,7 @@ function SmRecursosPage() {
         <p className="text-sm text-muted-foreground mt-1">{recursos.length} recursos ativos</p>
       </div>
       <div className="space-y-2">
-        {recursos.map(c => (
+        {recursos.map((c) => (
           <Card key={c.id} className="border-border/60">
             <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
               <div className="flex-1">
@@ -31,11 +42,15 @@ function SmRecursosPage() {
                   {c.responsavel && <span>{c.responsavel}</span>}
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px]">{c.pipeline_stage === "recurso_administrativo" ? "Administrativo" : "Judicial"}</Badge>
+              <Badge variant="outline" className="text-[10px]">
+                {c.pipeline_stage === "recurso_administrativo" ? "Administrativo" : "Judicial"}
+              </Badge>
             </CardContent>
           </Card>
         ))}
-        {recursos.length === 0 && <p className="text-center text-sm text-muted-foreground py-16">Nenhum recurso ativo</p>}
+        {recursos.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground py-16">Nenhum recurso ativo</p>
+        )}
       </div>
     </div>
   );

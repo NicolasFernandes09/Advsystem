@@ -22,29 +22,40 @@ export function useColaboradores() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchColaboradores(); }, [fetchColaboradores]);
-
-  const create = useCallback(async (data: Record<string, unknown>) => {
-    const { error } = await supabase.from("colaboradores").insert(data as never);
-    if (error) {
-      toast.error("Erro ao criar colaborador");
-      console.error(error);
-    } else {
-      toast.success("Colaborador criado");
-      fetchColaboradores();
-    }
+  useEffect(() => {
+    fetchColaboradores();
   }, [fetchColaboradores]);
 
-  const update = useCallback(async (id: string, data: Partial<Colaborador>) => {
-    const { error } = await supabase.from("colaboradores").update(data as never).eq("id", id);
-    if (error) {
-      toast.error("Erro ao atualizar colaborador");
-      console.error(error);
-    } else {
-      toast.success("Colaborador atualizado");
-      fetchColaboradores();
-    }
-  }, [fetchColaboradores]);
+  const create = useCallback(
+    async (data: Record<string, unknown>) => {
+      const { error } = await supabase.from("colaboradores").insert(data as never);
+      if (error) {
+        toast.error("Erro ao criar colaborador");
+        console.error(error);
+      } else {
+        toast.success("Colaborador criado");
+        fetchColaboradores();
+      }
+    },
+    [fetchColaboradores],
+  );
+
+  const update = useCallback(
+    async (id: string, data: Partial<Colaborador>) => {
+      const { error } = await supabase
+        .from("colaboradores")
+        .update(data as never)
+        .eq("id", id);
+      if (error) {
+        toast.error("Erro ao atualizar colaborador");
+        console.error(error);
+      } else {
+        toast.success("Colaborador atualizado");
+        fetchColaboradores();
+      }
+    },
+    [fetchColaboradores],
+  );
 
   return { colaboradores, loading, create, update, refetch: fetchColaboradores };
 }

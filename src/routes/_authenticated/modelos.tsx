@@ -4,10 +4,6 @@ import { ModulePage } from "@/components/module-page";
 
 export const Route = createFileRoute("/_authenticated/modelos")({
   component: () => (
-    <ModulePage
-      title="Modelos"
-      description="Modelos de documentos jurídicos."
-      icon={FolderOpen}
-    />
+    <ModulePage title="Modelos" description="Modelos de documentos jurídicos." icon={FolderOpen} />
   ),
 });

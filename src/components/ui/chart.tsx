@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- vendored shadcn/ui component, recharts' typings are too strict for its generic theming helpers
 // @ts-nocheck
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
