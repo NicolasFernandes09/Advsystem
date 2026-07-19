@@ -1,10 +1,20 @@
 import { useState } from "react";
-import { FileSignature, Plus, FileDown, Upload, Send, CheckCircle2 } from "lucide-react";
+import {
+  FileSignature,
+  Plus,
+  FileDown,
+  Upload,
+  Send,
+  CheckCircle2,
+  LayoutTemplate,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -14,10 +24,13 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useContratos, getContratoSignedUrl } from "@/hooks/use-contratos";
+import { useContratoTemplates } from "@/hooks/use-contrato-templates";
 import { useClientes } from "@/hooks/use-clientes";
 import { gerarContratoPdf, nomeArquivoContrato, baixarPdf } from "@/lib/contrato-pdf";
 import type { ContratoStatus } from "@/lib/types";
 import { toast } from "sonner";
+
+const CATEGORIAS_PADRAO = ["honorarios", "procuracao", "outro"];
 
 const STATUS_CONFIG: Record<ContratoStatus, { label: string; color: string }> = {
   rascunho: { label: "Rascunho", color: "bg-muted text-muted-foreground border-border" },
@@ -39,9 +52,16 @@ export function ContratosManager({
   const { contratos, loading, create, updateStatus, attachFile, count, page, setPage, pageSize } =
     useContratos();
   const { clientes } = useClientes();
+  const { templates, porCategoria, criarVersao, salvando } = useContratoTemplates();
   const [showForm, setShowForm] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
   const [form, setForm] = useState({ cliente_id: "", tipo_contrato: "honorarios" });
   const [gerando, setGerando] = useState<string | null>(null);
+  const [templateForm, setTemplateForm] = useState({
+    categoria: "honorarios",
+    nome: "",
+    corpo_clausulas: "",
+  });
 
   const filtered = statusFilter ? contratos.filter((c) => c.status === statusFilter) : contratos;
 
@@ -71,7 +91,14 @@ export function ContratosManager({
     }
     setGerando(contratoId);
     try {
-      const bytes = await gerarContratoPdf(cliente, tipoContrato);
+      const templateAtivo = porCategoria(tipoContrato);
+      const bytes = await gerarContratoPdf(
+        cliente,
+        tipoContrato,
+        templateAtivo
+          ? { nome: templateAtivo.nome, corpoClausulas: templateAtivo.corpo_clausulas }
+          : null,
+      );
       const filename = nomeArquivoContrato(cliente, tipoContrato);
       baixarPdf(bytes, filename);
       attachFile({
@@ -87,6 +114,17 @@ export function ContratosManager({
     }
   }
 
+  function handleTemplateSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!templateForm.categoria.trim() || !templateForm.nome.trim()) return;
+    criarVersao(templateForm);
+    setTemplateForm({ categoria: templateForm.categoria, nome: "", corpo_clausulas: "" });
+  }
+
+  const categoriasDisponiveis = Array.from(
+    new Set([...CATEGORIAS_PADRAO, ...templates.map((t) => t.categoria)]),
+  );
+
   return (
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
@@ -98,10 +136,21 @@ export function ContratosManager({
           <p className="text-sm text-muted-foreground mt-1">{description}</p>
         </div>
         {!statusFilter && (
-          <Button size="sm" onClick={() => setShowForm(true)} className="gap-1.5">
-            <Plus className="h-4 w-4" />
-            Novo Contrato
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowTemplates(true)}
+              className="gap-1.5"
+            >
+              <LayoutTemplate className="h-4 w-4" />
+              Modelos
+            </Button>
+            <Button size="sm" onClick={() => setShowForm(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" />
+              Novo Contrato
+            </Button>
+          </div>
         )}
       </div>
 
@@ -271,6 +320,103 @@ export function ContratosManager({
               <Button type="submit">Criar</Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showTemplates} onOpenChange={setShowTemplates}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Modelos de Contrato</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-5">
+            {categoriasDisponiveis.map((categoria) => {
+              const ativo = porCategoria(categoria);
+              const historico = templates.filter((t) => t.categoria === categoria);
+              return (
+                <div key={categoria} className="rounded-lg border border-border/60 p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium capitalize">{categoria}</span>
+                    {ativo ? (
+                      <Badge variant="outline" className="text-[10px]">
+                        v{ativo.versao} ativa — {historico.length} versão(ões)
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                        Sem modelo (usa texto genérico)
+                      </Badge>
+                    )}
+                  </div>
+                  {ativo && (
+                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">
+                      {ativo.nome} — {ativo.corpo_clausulas.slice(0, 140)}
+                      {ativo.corpo_clausulas.length > 140 ? "…" : ""}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+
+            <form
+              onSubmit={handleTemplateSubmit}
+              className="space-y-4 border-t border-border/60 pt-4"
+            >
+              <p className="text-xs text-muted-foreground">
+                Salvar cria uma nova versão ativa para a categoria — a anterior fica preservada no
+                histórico (auditável), mas deixa de ser usada na geração de PDF.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Categoria</Label>
+                  <Select
+                    value={templateForm.categoria}
+                    onValueChange={(v) => setTemplateForm((p) => ({ ...p, categoria: v }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categoriasDisponiveis.map((c) => (
+                        <SelectItem key={c} value={c} className="capitalize">
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="tpl-nome">Nome do modelo *</Label>
+                  <Input
+                    id="tpl-nome"
+                    value={templateForm.nome}
+                    onChange={(e) => setTemplateForm((p) => ({ ...p, nome: e.target.value }))}
+                    placeholder="Ex.: Contrato de Honorários — Padrão"
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="tpl-corpo">Cláusulas</Label>
+                <Textarea
+                  id="tpl-corpo"
+                  value={templateForm.corpo_clausulas}
+                  onChange={(e) =>
+                    setTemplateForm((p) => ({ ...p, corpo_clausulas: e.target.value }))
+                  }
+                  rows={8}
+                  placeholder={
+                    "Use {{cliente_nome}}, {{cliente_cpf}}, {{cliente_endereco}}, {{cliente_telefone}} e {{data}} " +
+                    "como placeholders. Separe cláusulas por linha em branco."
+                  }
+                />
+              </div>
+              <div className="flex justify-end">
+                <Button type="submit" disabled={salvando} className="gap-1.5">
+                  <LayoutTemplate className="h-3.5 w-3.5" />
+                  {salvando ? "Salvando..." : "Salvar nova versão"}
+                </Button>
+              </div>
+            </form>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

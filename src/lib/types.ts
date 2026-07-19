@@ -224,6 +224,17 @@ export interface Contrato {
   updated_at: string;
 }
 
+export interface ContratoTemplate {
+  id: string;
+  categoria: string;
+  nome: string;
+  corpo_clausulas: string;
+  versao: number;
+  ativo: boolean;
+  user_id: string | null;
+  created_at: string;
+}
+
 // =============================================
 // Fase 6 — WhatsApp (arquitetura, sem envio real)
 // =============================================

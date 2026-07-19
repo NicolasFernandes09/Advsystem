@@ -51,4 +51,29 @@ describe("gerarContratoPdf", () => {
     const header = new TextDecoder().decode(bytes.slice(0, 5));
     expect(header).toBe("%PDF-");
   });
+
+  it("aceita um modelo dinâmico (nome + cláusulas com placeholders) sem quebrar", async () => {
+    const bytes = await gerarContratoPdf(clienteBase, "honorarios", {
+      nome: "Contrato Modelo Especial",
+      corpoClausulas:
+        "O(a) contratante {{cliente_nome}}, CPF {{cliente_cpf}}, residente em {{cliente_endereco}}, " +
+        "contrata os serviços em {{data}}.",
+    });
+    expect(bytes.length).toBeGreaterThan(0);
+    const header = new TextDecoder().decode(bytes.slice(0, 5));
+    expect(header).toBe("%PDF-");
+  });
+
+  it("gera um PDF maior quando o modelo tem cláusulas mais longas (confirma que o corpo entrou no PDF)", async () => {
+    const bytesSemTemplate = await gerarContratoPdf(clienteBase, "outro");
+    const bytesComTemplate = await gerarContratoPdf(clienteBase, "outro", {
+      nome: "Modelo Longo",
+      corpoClausulas: Array.from(
+        { length: 10 },
+        (_, i) =>
+          `Cláusula ${i + 1}. Texto de exemplo bem detalhado para esta cláusula específica.`,
+      ).join("\n\n"),
+    });
+    expect(bytesComTemplate.length).toBeGreaterThan(bytesSemTemplate.length);
+  });
 });

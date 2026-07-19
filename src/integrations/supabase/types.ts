@@ -1075,6 +1075,39 @@ export type Database = {
           },
         ];
       };
+      contrato_templates: {
+        Row: {
+          ativo: boolean;
+          categoria: string;
+          corpo_clausulas: string;
+          created_at: string;
+          id: string;
+          nome: string;
+          user_id: string | null;
+          versao: number;
+        };
+        Insert: {
+          ativo?: boolean;
+          categoria: string;
+          corpo_clausulas: string;
+          created_at?: string;
+          id?: string;
+          nome: string;
+          user_id?: string | null;
+          versao?: number;
+        };
+        Update: {
+          ativo?: boolean;
+          categoria?: string;
+          corpo_clausulas?: string;
+          created_at?: string;
+          id?: string;
+          nome?: string;
+          user_id?: string | null;
+          versao?: number;
+        };
+        Relationships: [];
+      };
       documentos: {
         Row: {
           arquivo_url: string | null;

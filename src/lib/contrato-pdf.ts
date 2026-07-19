@@ -7,15 +7,39 @@ const TIPO_LABEL: Record<string, string> = {
   outro: "Contrato",
 };
 
+export interface ContratoTemplateInput {
+  nome: string;
+  corpoClausulas: string;
+}
+
+// Placeholders reconhecidos no corpo do modelo (contrato_templates.corpo_clausulas).
+function interpolarTemplate(corpo: string, cliente: Cliente): string {
+  const endereco = [cliente.endereco, cliente.cidade, cliente.estado].filter(Boolean).join(", ");
+  return corpo
+    .replaceAll("{{cliente_nome}}", cliente.nome)
+    .replaceAll("{{cliente_cpf}}", cliente.cpf ?? "________________________")
+    .replaceAll("{{cliente_endereco}}", endereco || "________________________")
+    .replaceAll(
+      "{{cliente_telefone}}",
+      cliente.whatsapp ?? cliente.telefone ?? "________________________",
+    )
+    .replaceAll("{{data}}", new Date().toLocaleDateString("pt-BR"));
+}
+
 /**
  * Fase 4 (Etapa 6) — geração real de PDF via pdf-lib (biblioteca pura
  * JavaScript, roda no navegador, sem dependência de servidor/binário
  * nativo — por isso foi a escolha entre as opções sugeridas). Substitui a
  * versão anterior que só gerava HTML de impressão.
+ *
+ * Fase 2.4 — aceita um modelo dinâmico (contrato_templates, versionado) para
+ * o título e o corpo das cláusulas; quando a categoria não tem nenhuma
+ * versão ativa configurada, cai para o texto genérico fixo de sempre.
  */
 export async function gerarContratoPdf(
   cliente: Cliente,
   tipoContrato: string,
+  template?: ContratoTemplateInput | null,
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]); // A4
@@ -47,7 +71,7 @@ export async function gerarContratoPdf(
     if (line.trim()) draw(line.trim());
   }
 
-  const titulo = TIPO_LABEL[tipoContrato] ?? `Contrato — ${tipoContrato}`;
+  const titulo = template?.nome || TIPO_LABEL[tipoContrato] || `Contrato — ${tipoContrato}`;
   draw(titulo.toUpperCase(), { bold: true, size: 14, gap: 28 });
 
   draw("Raissa dos Reis Tavares Advocacia", { bold: true, gap: 20 });
@@ -69,11 +93,19 @@ export async function gerarContratoPdf(
   });
 
   draw("CLÁUSULAS", { bold: true, gap: 20 });
-  wrap(
-    "[ Corpo do contrato — cláusulas a inserir conforme modelo do escritório para " +
-      titulo.toLowerCase() +
-      ". ]",
-  );
+  if (template?.corpoClausulas) {
+    const corpo = interpolarTemplate(template.corpoClausulas, cliente);
+    for (const paragrafo of corpo.split(/\n+/).filter((p) => p.trim())) {
+      wrap(paragrafo.trim());
+      y -= 6;
+    }
+  } else {
+    wrap(
+      "[ Corpo do contrato — cláusulas a inserir conforme modelo do escritório para " +
+        titulo.toLowerCase() +
+        ". ]",
+    );
+  }
   y -= 40;
 
   const hoje = new Date().toLocaleDateString("pt-BR");
