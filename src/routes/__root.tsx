@@ -10,6 +10,18 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Meta-tag CSP: mitigação parcial. `frame-ancestors` é ignorado pelos
+      // browsers quando definido via <meta> (só funciona como header HTTP);
+      // script-src precisa de 'unsafe-inline' porque o TanStack Start
+      // injeta scripts inline de hidratação/scroll-restoration sem nonce —
+      // confirmado inspecionando o HTML servido pelo dev server. Reduz
+      // superfície de XSS via origem externa, mas não é proteção completa
+      // contra inline script injection. Ver SECURITY.md.
+      {
+        httpEquiv: "Content-Security-Policy",
+        content:
+          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';",
+      },
       { title: "Raissa dos Reis Tavares — Advocacia" },
       { name: "description", content: "Sistema interno — Raissa dos Reis Tavares Advocacia" },
       { property: "og:title", content: "Raissa dos Reis Tavares — Advocacia" },

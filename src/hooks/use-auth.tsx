@@ -23,10 +23,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+
+      // Auditoria de login: best-effort, client-side (Supabase Auth não
+      // expõe hook server-side sem Edge Functions). Nunca bloqueia o fluxo
+      // de autenticação — erro de log não pode impedir o login. SIGNED_OUT
+      // não é tratado aqui porque a sessão já vem nula nesse evento (ver
+      // signOut() abaixo, que registra antes de encerrar a sessão).
+      if (event === "SIGNED_IN" && session?.user) {
+        void supabase
+          .from("login_audit")
+          .insert({
+            user_id: session.user.id,
+            evento: "signed_in",
+            user_agent: navigator.userAgent,
+          } as never)
+          .then(({ error }) => {
+            if (error) console.error("Falha ao registrar auditoria de login", error);
+          });
+      }
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -53,8 +71,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    if (user) {
+      // Precisa ser gravado ANTES de encerrar a sessão: a policy de RLS de
+      // login_audit exige auth.uid() = user_id, e depois do signOut não há
+      // mais sessão autenticada para satisfazer o check.
+      const { error } = await supabase.from("login_audit").insert({
+        user_id: user.id,
+        evento: "signed_out",
+        user_agent: navigator.userAgent,
+      } as never);
+      if (error) console.error("Falha ao registrar auditoria de logout", error);
+    }
     await supabase.auth.signOut();
-  }, []);
+  }, [user]);
 
   const resetPassword = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
