@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import logoSrc from "@/assets/logo.png";
+import { checkLoginLockout, registerFailedLogin, clearLoginThrottle } from "@/lib/login-throttle";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -56,9 +57,27 @@ function LoginPage() {
       const { error } = await signUp(email, password);
       if (error) setError(error.message);
       else setMessage("Verifique seu e-mail para confirmar o cadastro.");
+      setSubmitting(false);
+      return;
+    }
+
+    const lockout = checkLoginLockout(email);
+    if (lockout.locked) {
+      setError(`Muitas tentativas. Tente novamente em ${lockout.secondsLeft}s.`);
+      setSubmitting(false);
+      return;
+    }
+
+    const { error } = await signIn(email, password);
+    if (error) {
+      const result = registerFailedLogin(email);
+      setError(
+        result.locked
+          ? `Muitas tentativas. Tente novamente em ${result.secondsLeft}s.`
+          : error.message,
+      );
     } else {
-      const { error } = await signIn(email, password);
-      if (error) setError(error.message);
+      clearLoginThrottle(email);
     }
 
     setSubmitting(false);
