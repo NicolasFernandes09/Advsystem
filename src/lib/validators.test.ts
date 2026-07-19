@@ -3,7 +3,10 @@ import {
   cpfSchema,
   cpfRequiredSchema,
   telefoneSchema,
+  telefoneRequiredSchema,
   emailSchema,
+  emailRequiredSchema,
+  nomeRequiredSchema,
   clienteBaseSchema,
   validate,
 } from "./validators";
@@ -50,6 +53,24 @@ describe("telefoneSchema", () => {
   it("rejeita telefone com dígitos demais", () => {
     expect(telefoneSchema.safeParse("11 999999999999").success).toBe(false);
   });
+
+  it("aceita string vazia (opcional)", () => {
+    expect(telefoneSchema.safeParse("").success).toBe(true);
+  });
+});
+
+describe("telefoneRequiredSchema", () => {
+  it("aceita telefone válido", () => {
+    expect(telefoneRequiredSchema.safeParse("(11) 98888-7777").success).toBe(true);
+  });
+
+  it("rejeita string vazia", () => {
+    expect(telefoneRequiredSchema.safeParse("").success).toBe(false);
+  });
+
+  it("rejeita telefone sem DDD", () => {
+    expect(telefoneRequiredSchema.safeParse("98888-7777").success).toBe(false);
+  });
 });
 
 describe("emailSchema", () => {
@@ -63,6 +84,38 @@ describe("emailSchema", () => {
 
   it("aceita string vazia (opcional)", () => {
     expect(emailSchema.safeParse("").success).toBe(true);
+  });
+});
+
+describe("emailRequiredSchema", () => {
+  it("aceita e-mail válido", () => {
+    expect(emailRequiredSchema.safeParse("cliente@exemplo.com").success).toBe(true);
+  });
+
+  it("rejeita string vazia", () => {
+    expect(emailRequiredSchema.safeParse("").success).toBe(false);
+  });
+
+  it("rejeita e-mail malformado", () => {
+    expect(emailRequiredSchema.safeParse("nao-e-email").success).toBe(false);
+  });
+});
+
+describe("nomeRequiredSchema", () => {
+  it("aceita nome com 2 ou mais caracteres", () => {
+    expect(nomeRequiredSchema.safeParse("Jo").success).toBe(true);
+  });
+
+  it("rejeita nome com 1 caractere", () => {
+    expect(nomeRequiredSchema.safeParse("J").success).toBe(false);
+  });
+
+  it("rejeita string vazia", () => {
+    expect(nomeRequiredSchema.safeParse("").success).toBe(false);
+  });
+
+  it("aparado (trim) antes de validar o tamanho mínimo", () => {
+    expect(nomeRequiredSchema.safeParse("  J  ").success).toBe(false);
   });
 });
 
