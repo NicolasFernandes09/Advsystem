@@ -918,6 +918,8 @@ export type Database = {
           data_inicio: string;
           descricao: string | null;
           id: string;
+          lembrete_minutos_antes: number | null;
+          recorrencia_id: string | null;
           responsavel_id: string | null;
           status: Database["public"]["Enums"]["agenda_status"];
           tipo: Database["public"]["Enums"]["agenda_tipo"];
@@ -933,6 +935,8 @@ export type Database = {
           data_inicio: string;
           descricao?: string | null;
           id?: string;
+          lembrete_minutos_antes?: number | null;
+          recorrencia_id?: string | null;
           responsavel_id?: string | null;
           status?: Database["public"]["Enums"]["agenda_status"];
           tipo?: Database["public"]["Enums"]["agenda_tipo"];
@@ -948,6 +952,8 @@ export type Database = {
           data_inicio?: string;
           descricao?: string | null;
           id?: string;
+          lembrete_minutos_antes?: number | null;
+          recorrencia_id?: string | null;
           responsavel_id?: string | null;
           status?: Database["public"]["Enums"]["agenda_status"];
           tipo?: Database["public"]["Enums"]["agenda_tipo"];

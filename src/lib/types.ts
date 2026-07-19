@@ -162,10 +162,14 @@ export interface AgendaEvento {
   data_fim: string | null;
   tipo: AgendaTipo;
   status: AgendaStatus;
+  recorrencia_id: string | null;
+  lembrete_minutos_antes: number | null;
   user_id: string | null;
   created_at: string;
   updated_at: string;
 }
+
+export type AgendaRecorrenciaFrequencia = "diaria" | "semanal" | "mensal";
 
 export type FollowupTipo = "whatsapp" | "ligacao" | "email";
 export type FollowupStatus = "pendente" | "executado" | "cancelado";
