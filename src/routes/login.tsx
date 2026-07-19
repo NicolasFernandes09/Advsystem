@@ -14,11 +14,15 @@ export const Route = createFileRoute("/login")({
   }),
 });
 
+// Fase 6 — cadastro público fechado (SEC-006): não existe mais modo
+// "Cadastrar" nesta tela. A única forma de entrar no sistema pela primeira
+// vez é receber um convite em Gestão de Usuários (/config-usuarios), que
+// só um admin pode enviar. Ver DEPLOY.md para o procedimento de bootstrap
+// do primeiro admin em uma instalação nova.
 function LoginPage() {
-  const { user, loading, signIn, signUp, resetPassword } = useAuth();
+  const { user, loading, signIn, resetPassword } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(false);
   const [mode, setMode] = useState<"credentials" | "forgot">("credentials");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -49,14 +53,6 @@ function LoginPage() {
         setMessage(
           "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.",
         );
-      setSubmitting(false);
-      return;
-    }
-
-    if (isSignUp) {
-      const { error } = await signUp(email, password);
-      if (error) setError(error.message);
-      else setMessage("Verifique seu e-mail para confirmar o cadastro.");
       setSubmitting(false);
       return;
     }
@@ -98,14 +94,12 @@ function LoginPage() {
         {/* Card */}
         <div className="rounded-2xl border border-border bg-card p-9 shadow-[0_2px_24px_-4px_rgba(26,24,22,0.06)]">
           <h2 className="font-heading text-center text-xl font-normal text-card-foreground">
-            {mode === "forgot" ? "Recuperar senha" : isSignUp ? "Criar conta" : "Acessar o sistema"}
+            {mode === "forgot" ? "Recuperar senha" : "Acessar o sistema"}
           </h2>
           <p className="mt-1.5 text-center text-xs text-muted-foreground">
             {mode === "forgot"
               ? "Informe seu e-mail para receber o link de redefinição"
-              : isSignUp
-                ? "Preencha os dados para criar sua conta"
-                : "Insira suas credenciais para continuar"}
+              : "Insira suas credenciais para continuar"}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
@@ -136,19 +130,17 @@ function LoginPage() {
                   >
                     Senha
                   </Label>
-                  {!isSignUp && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode("forgot");
-                        setError("");
-                        setMessage("");
-                      }}
-                      className="text-[11px] font-medium text-primary underline-offset-2 hover:underline"
-                    >
-                      Esqueci minha senha
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("forgot");
+                      setError("");
+                      setMessage("");
+                    }}
+                    className="text-[11px] font-medium text-primary underline-offset-2 hover:underline"
+                  >
+                    Esqueci minha senha
+                  </button>
                 </div>
                 <Input
                   id="password"
@@ -171,17 +163,11 @@ function LoginPage() {
               disabled={submitting}
               className="h-11 w-full rounded-lg bg-primary text-sm font-medium tracking-wide text-primary-foreground transition-colors hover:bg-[#9F722A] disabled:opacity-50"
             >
-              {submitting
-                ? "Carregando..."
-                : mode === "forgot"
-                  ? "Enviar link"
-                  : isSignUp
-                    ? "Cadastrar"
-                    : "Entrar"}
+              {submitting ? "Carregando..." : mode === "forgot" ? "Enviar link" : "Entrar"}
             </Button>
           </form>
 
-          {mode === "forgot" ? (
+          {mode === "forgot" && (
             <p className="mt-5 text-center text-xs text-muted-foreground">
               <button
                 type="button"
@@ -195,29 +181,6 @@ function LoginPage() {
                 Voltar para o login
               </button>
             </p>
-          ) : (
-            <>
-              <div className="mt-7 flex items-center gap-3">
-                <div className="h-px flex-1 bg-border" />
-                <span className="text-[10px] tracking-widest text-muted-foreground/50">OU</span>
-                <div className="h-px flex-1 bg-border" />
-              </div>
-
-              <p className="mt-5 text-center text-xs text-muted-foreground">
-                {isSignUp ? "Já possui uma conta?" : "Não possui uma conta?"}{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSignUp(!isSignUp);
-                    setError("");
-                    setMessage("");
-                  }}
-                  className="font-medium text-primary underline-offset-2 hover:underline"
-                >
-                  {isSignUp ? "Entrar" : "Cadastrar"}
-                </button>
-              </p>
-            </>
           )}
         </div>
 

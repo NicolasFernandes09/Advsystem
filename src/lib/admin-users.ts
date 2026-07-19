@@ -22,9 +22,26 @@
 // de propósito (é assim que a Admin API funciona), então a checagem de
 // autorização precisa ser feita manualmente neste arquivo.
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+// Convite/redefinição de senha precisam de um redirectTo apontando para
+// /reset-password (a mesma tela que já trata a sessão temporária de
+// recovery). Sem isto, o Supabase usa o Site URL padrão do projeto
+// configurado no painel, que pode não bater com o domínio real do deploy —
+// derivar do header da requisição é mais confiável que assumir uma URL fixa.
+// O Supabase só aceita o redirect se a URL estiver na allow-list de
+// "Redirect URLs" do projeto (Authentication → URL Configuration) — isso é
+// configuração de painel, não de código; ver DEPLOY.md.
+function getOrigin(): string | undefined {
+  const request = getRequest();
+  const originHeader = request?.headers.get("origin");
+  if (originHeader) return originHeader;
+  const host = request?.headers.get("host");
+  return host ? `https://${host}` : undefined;
+}
 
 async function assertAdmin(supabase: SupabaseClient, userId: string) {
   const { data, error } = await supabase
@@ -74,8 +91,10 @@ export const inviteUser = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context.supabase, context.userId);
 
+    const origin = getOrigin();
     const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
       data: { nome: data.nome ?? null },
+      redirectTo: origin ? `${origin}/reset-password` : undefined,
     });
     if (error) throw new Error(error.message);
     return { ok: true as const };
@@ -116,7 +135,10 @@ export const sendAdminPasswordReset = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context.supabase, context.userId);
 
-    const { error } = await supabaseAdmin.auth.resetPasswordForEmail(data.email);
+    const origin = getOrigin();
+    const { error } = await supabaseAdmin.auth.resetPasswordForEmail(data.email, {
+      redirectTo: origin ? `${origin}/reset-password` : undefined,
+    });
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });

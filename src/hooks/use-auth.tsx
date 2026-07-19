@@ -2,12 +2,20 @@ import { useState, useEffect, useCallback, createContext, useContext, type React
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 
+// Fase 6 — cadastro público fechado: `signUp` foi removido deste hook de
+// propósito (SEC-006 do RELATORIO_FINAL_FASE5.md). A única forma de criar
+// conta agora é convite via Gestão de Usuários (src/lib/admin-users.ts,
+// que exige o chamador já ser admin). Isto fecha o caminho pela UI, mas
+// `supabase.auth.signUp` continua existindo na API do Supabase Auth em si —
+// o fechamento definitivo é desligar "Allow new users to sign up" em
+// Authentication → Providers → Email no painel do Supabase (fora do
+// código, ver DEPLOY.md).
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
   updatePassword: (password: string) => Promise<{ error: Error | null }>;
@@ -61,15 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? new Error(error.message) : null };
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: window.location.origin },
-    });
-    return { error: error ? new Error(error.message) : null };
-  }, []);
-
   const signOut = useCallback(async () => {
     if (user) {
       // Precisa ser gravado ANTES de encerrar a sessão: a policy de RLS de
@@ -99,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, session, loading, signIn, signUp, signOut, resetPassword, updatePassword }}
+      value={{ user, session, loading, signIn, signOut, resetPassword, updatePassword }}
     >
       {children}
     </AuthContext.Provider>

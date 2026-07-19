@@ -5,7 +5,9 @@ import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 // junto com auth-middleware.ts) nunca tinha sido registrado, então nenhuma
 // server function do projeto até agora recebia o Bearer token do usuário
 // automaticamente (achado da Auditoria Independente). Necessário para as
-// novas server functions em src/server/admin-users.server.ts.
+// server functions em src/lib/admin-users.ts (fora de qualquer diretório
+// "server/" ou arquivo ".server.ts" de propósito — ver comentário no topo
+// daquele arquivo sobre o import-protection-plugin do TanStack Start).
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
 }));
