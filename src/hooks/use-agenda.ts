@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { proximaData } from "@/lib/agenda-recorrencia";
 import type {
   AgendaEvento,
   AgendaRecorrenciaFrequencia,
@@ -8,14 +9,6 @@ import type {
   AgendaTipo,
 } from "@/lib/types";
 import { toast } from "sonner";
-
-function proximaData(data: Date, frequencia: AgendaRecorrenciaFrequencia): Date {
-  const proxima = new Date(data);
-  if (frequencia === "diaria") proxima.setDate(proxima.getDate() + 1);
-  else if (frequencia === "semanal") proxima.setDate(proxima.getDate() + 7);
-  else proxima.setMonth(proxima.getMonth() + 1);
-  return proxima;
-}
 
 interface AgendaRange {
   from: Date;

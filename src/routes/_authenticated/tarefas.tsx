@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useTarefas } from "@/hooks/use-tarefas";
 import { useColaboradores } from "@/hooks/use-colaboradores";
+import { isTarefaAtrasada, contarTarefasAtrasadas } from "@/lib/tarefa-status";
 import type { TarefaPrioridade, TarefaStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/tarefas")({
@@ -58,13 +59,10 @@ function TarefasPage() {
     prioridade: "media" as TarefaPrioridade,
   });
 
-  const resumo = useMemo(() => {
-    const hoje = new Date().toISOString().slice(0, 10);
-    const atrasadas = tarefas.filter(
-      (t) => t.status !== "concluida" && t.status !== "cancelada" && t.prazo && t.prazo < hoje,
-    ).length;
-    return { total: count, atrasadas };
-  }, [tarefas, count]);
+  const resumo = useMemo(
+    () => ({ total: count, atrasadas: contarTarefasAtrasadas(tarefas) }),
+    [tarefas, count],
+  );
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -154,9 +152,7 @@ function TarefasPage() {
       ) : (
         <div className="space-y-2">
           {tarefas.map((t) => {
-            const hoje = new Date().toISOString().slice(0, 10);
-            const atrasada =
-              t.status !== "concluida" && t.status !== "cancelada" && !!t.prazo && t.prazo < hoje;
+            const atrasada = isTarefaAtrasada(t);
             return (
               <div
                 key={t.id}

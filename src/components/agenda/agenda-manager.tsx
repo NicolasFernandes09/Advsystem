@@ -58,6 +58,7 @@ import { cn } from "@/lib/utils";
 import { useAgendaEventos } from "@/hooks/use-agenda";
 import { useClientes } from "@/hooks/use-clientes";
 import { useColaboradores } from "@/hooks/use-colaboradores";
+import { isLembreteAtivo } from "@/lib/agenda-lembrete";
 import type { AgendaEvento, AgendaRecorrenciaFrequencia, AgendaTipo } from "@/lib/types";
 
 const TIPO_LABEL: Record<AgendaTipo, string> = {
@@ -76,16 +77,6 @@ const TIPO_COLOR: Record<AgendaTipo, string> = {
   retorno: "bg-emerald-500/15 text-emerald-700 border-emerald-300/50",
   cobranca: "bg-orange-500/15 text-orange-700 border-orange-300/50",
 };
-
-// Lembrete é só um destaque visual dentro do app — não existe canal de
-// envio real (push/e-mail/SMS) ativo no projeto.
-function isLembreteAtivo(evento: AgendaEvento): boolean {
-  if (!evento.lembrete_minutos_antes || evento.status !== "agendado") return false;
-  const inicio = new Date(evento.data_inicio).getTime();
-  const agora = Date.now();
-  const janelaMs = evento.lembrete_minutos_antes * 60000;
-  return inicio > agora && inicio - agora <= janelaMs;
-}
 
 function EventChip({ evento, onClick }: { evento: AgendaEvento; onClick: () => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({

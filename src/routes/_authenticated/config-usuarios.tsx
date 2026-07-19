@@ -11,6 +11,7 @@ import { useMyRoles, useProfilesWithRoles } from "@/hooks/use-roles";
 import { useAdminUsers } from "@/hooks/use-admin-users";
 import { ROLE_LABELS } from "@/lib/roles";
 import { emailRequiredSchema, nomeRequiredSchema, validate } from "@/lib/validators";
+import { deriveUserStatus } from "@/lib/user-status";
 import { z } from "zod";
 
 export const Route = createFileRoute("/_authenticated/config-usuarios")({
@@ -150,27 +151,34 @@ function ConfigUsuariosPage() {
                           </div>
                         </td>
                         <td className="py-3 pr-4">
-                          {authInfo?.banned ? (
-                            <Badge
-                              variant="outline"
-                              className="text-[10px] border-red-300 text-red-700"
-                            >
-                              Bloqueado
-                            </Badge>
-                          ) : !p.ativo ? (
-                            <Badge variant="outline" className="text-[10px]">
-                              Inativo
-                            </Badge>
-                          ) : authInfo && !authInfo.email_confirmed_at ? (
-                            <Badge
-                              variant="outline"
-                              className="text-[10px] border-amber-300 text-amber-700"
-                            >
-                              Convite pendente
-                            </Badge>
-                          ) : (
-                            <Badge className="text-[10px]">Ativo</Badge>
-                          )}
+                          {(() => {
+                            const status = deriveUserStatus(p, authInfo);
+                            if (status === "bloqueado")
+                              return (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[10px] border-red-300 text-red-700"
+                                >
+                                  Bloqueado
+                                </Badge>
+                              );
+                            if (status === "inativo")
+                              return (
+                                <Badge variant="outline" className="text-[10px]">
+                                  Inativo
+                                </Badge>
+                              );
+                            if (status === "convite_pendente")
+                              return (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[10px] border-amber-300 text-amber-700"
+                                >
+                                  Convite pendente
+                                </Badge>
+                              );
+                            return <Badge className="text-[10px]">Ativo</Badge>;
+                          })()}
                         </td>
                         {isAdmin && (
                           <td className="py-3 text-right">
